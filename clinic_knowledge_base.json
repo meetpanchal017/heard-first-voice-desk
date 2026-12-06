@@ -1,0 +1,74 @@
+{
+  "corpus": "Sharma Polyclinic & Diagnostics — enterprise SOP",
+  "version": "2026-12-05",
+  "grounding": "enterprise-sop",
+  "passages": [
+    {
+      "id": "sop-hours",
+      "title": "Hours and night desk",
+      "citation": "Clinic SOP · Hours",
+      "keywords": ["hours", "open", "opening", "night", "subah", "timing", "08:30", "closed", "desk"],
+      "text": "Sharma Polyclinic & Diagnostics, HSR Layout, Bengaluru. Phone +91 80 4123 4567. Doctor: Dr. Arvind Sharma. The clinic opens at 08:30 AM. The night desk does not examine patients. It books the next morning OPD only. Never invent an opening time."
+    },
+    {
+      "id": "sop-booking",
+      "title": "Morning booking",
+      "citation": "Clinic SOP · Booking",
+      "keywords": ["book", "booking", "slot", "appointment", "token", "morning", "nearest", "opd"],
+      "text": "Offer only the earliest open time returned by nearest_slot. Do not invent a time, a token, or a doctor. Confirm the caller's name before book_appointment. After a booked result, send the WhatsApp comfort card and the 08:30 AM doctor brief. The brief is not a diagnosis."
+    },
+    {
+      "id": "sop-red-flags",
+      "title": "Emergency red flags",
+      "citation": "Clinic SOP · Red flags",
+      "keywords": ["chest", "chest mein", "seene", "saans", "breathless", "breathlessness", "fainting", "faint", "behosh", "unconscious", "bleeding", "khoon", "emergency", "red flag"],
+      "text": "Chest pain, severe breathlessness, fainting, unconsciousness, or heavy bleeding is an emergency. Do not book a morning slot. Do not give home comfort that delays leaving. Call escalate_emergency and speak only the hospitals that tool returns."
+    },
+    {
+      "id": "sop-hospitals",
+      "title": "Emergency hospitals",
+      "citation": "Clinic SOP · Hospitals",
+      "keywords": ["hospital", "apollo", "narayana", "emergency", "hsr"],
+      "text": "The only emergency hospitals this desk may name are Apollo Hospital, HSR Layout and Narayana Hospital, HSR Layout. Do not name any other hospital, clinic, or ambulance service."
+    },
+    {
+      "id": "comfort-fever",
+      "title": "Fever comfort",
+      "citation": "Doctor-approved comfort · Fever",
+      "comfort_category": "fever",
+      "keywords": ["fever", "bukhar", "bukhaar", "temperature", "body ache", "bodyache", "jwara", "ಜ್ವರ"],
+      "text": "Hindi: Aap aaram se let jaiye, aur kamre mein hawa aane dijiye. Thodi thodi der mein paani peejiye. Halk kapde rakhiye. Subah doctor aapko dekh lenge. Yeh sirf aaram ki baat hai, koi dawai nahi. English: Please lie down and rest, and keep the room airy. Sip water often. Wear light clothes. The doctor will see you in the morning. This is comfort only, not a medicine."
+    },
+    {
+      "id": "comfort-stomach",
+      "title": "Stomach comfort",
+      "citation": "Doctor-approved comfort · Stomach",
+      "comfort_category": "stomach",
+      "keywords": ["stomach", "pet", "ulti", "vomit", "vomiting", "nausea", "pet dard"],
+      "text": "Hindi: Aaram kijiye. Ek saath zyada paani mat peejiye, thoda thoda peejiye. Bhaari aur teekha khana abhi mat lijiye. Subah doctor aapko dekh lenge. Yeh koi dawai nahi hai. English: Rest. Take small sips of water rather than a large glass at once. Skip heavy and spicy food for now. The doctor will see you in the morning. This is not a medicine."
+    },
+    {
+      "id": "comfort-throat",
+      "title": "Throat comfort",
+      "citation": "Doctor-approved comfort · Throat",
+      "comfort_category": "throat",
+      "keywords": ["throat", "gala", "sore throat", "cough", "voice"],
+      "text": "Hindi: Aawaaz ko aaram dijiye. Garam paani ki chhoti chhoti ghoont lijiye. Subah doctor aapko dekh lenge. Yeh koi dawai nahi hai. English: Rest your voice. Take small sips of warm water. The doctor will see you in the morning. This is not a medicine."
+    },
+    {
+      "id": "comfort-general",
+      "title": "General comfort",
+      "citation": "Doctor-approved comfort · General",
+      "comfort_category": "general",
+      "keywords": ["general", "comfort", "rest", "aaram", "unsure"],
+      "text": "Hindi: Aaram kijiye aur thodi thodi der mein paani peejiye. Subah doctor aapki baat sunenge. Phone par koi diagnosis nahi kiya gaya. Yeh koi dawai nahi hai. English: Rest, and sip water often. The doctor will hear the details in the morning. Nothing was diagnosed on this call. This is not a medicine."
+    },
+    {
+      "id": "sop-limits",
+      "title": "What the phone desk must not say",
+      "citation": "Clinic SOP · Limits",
+      "keywords": ["medicine", "diagnosis", "dawai", "test", "lab", "prescribe", "tablet"],
+      "text": "Never diagnose. Never name a disease. Never name or suggest a medicine. Never suggest a lab test. Comfort lines may only be read from the doctor-approved card for fever, stomach, throat, or general."
+    }
+  ]
+}

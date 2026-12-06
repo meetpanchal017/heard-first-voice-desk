@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Heard-First Voice Desk · Sharma Polyclinic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <meta name="theme-color" content="#f5f4ed" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c2433;
+      --muted: #667084;
+      --line: #e6e8f0;
+      --green: #1ea35a;
+      --violet: #6a5ae0;
+      --rose: #e5484d;
+      --card: #ffffff;
+      --shadow: 0 10px 30px rgba(28, 36, 51, .06);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden], .hidden { display: none !important; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; color: var(--ink);
+      font: 14px/1.4 "DM Sans", system-ui, sans-serif;
+      display: flex; flex-direction: column; overflow: hidden;
+      background: #f4f6fb;
+    }
+    .clinic-bg {
+      position: fixed; z-index: 0; top: -202px; right: -58px; width: 1180px; height: auto;
+      pointer-events: none; user-select: none;
+      -webkit-mask-image:
+        linear-gradient(90deg, transparent 0%, #000 46% 100%),
+        linear-gradient(#000 0 48%, transparent 66%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(90deg, transparent 0%, #000 46% 100%),
+        linear-gradient(#000 0 48%, transparent 66%);
+      mask-composite: intersect;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      z-index: 1;
+      top: 0; bottom: 0; left: 0;
+      width: 38%;
+      pointer-events: none;
+      background: linear-gradient(90deg,
+        #f4f6fb 0%,
+        #f4f6fb 42%,
+        rgba(244,246,251,.4) 78%,
+        rgba(244,246,251,0) 100%);
+    }
+    .topbar, #key-banner, .stage { position: relative; z-index: 1; }
+    h1, h2, h3, p { margin: 0; }
+    button, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    :focus-visible { outline: 2px solid #7c8cff; outline-offset: 2px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .topbar {
+      flex: none; display: flex; align-items: center;
+      padding: 12px 22px 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark { color: #3d4ea8; }
+    .brand strong { display: block; font-size: 16px; letter-spacing: -.02em; }
+    .brand small { color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    #key-banner { color: #8a5a12; padding: 0 22px 6px; }
+    .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 30% 70%; }
+    .caller { position: relative; z-index: 1; min-width: 0; min-height: 0; overflow: hidden; }
+    .caller-art {
+      position: absolute; left: -12px; bottom: -12px; width: min(280px, 78%); height: min(340px, 52%);
+      pointer-events: none; user-select: none;
+    }
+    .caller-art img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 42%; }
+    .caller-live { display: none; }
+    body.in-call .caller-still { display: none; }
+    body.in-call .caller-live { display: block; }
+    body.in-call .caller-art::after {
+      background:
+        linear-gradient(90deg, transparent 0 36%, #f4f6fb 70%),
+        linear-gradient(#f4f6fb, transparent 14% 80%, #f4f6fb);
+    }
+    .caller-art::after {
+      content: ""; position: absolute; inset: 0;
+      background:
+        linear-gradient(90deg, transparent 0 48%, #f4f6fb 88%),
+        linear-gradient(#f4f6fb, transparent 14% 80%, #f4f6fb);
+    }
+    .wa-overlay {
+      position: absolute; z-index: 5; left: 16px; width: min(236px, 74%);
+      bottom: calc(min(340px, 52%) + 72px);
+      pointer-events: none;
+    }
+    .caller.has-card .transcript { bottom: var(--card-clearance, calc(min(340px, 52%) + 300px)); }
+    .wa-overlay[hidden] { display: none; }
+    body.in-call .wa-overlay { display: none; }
+    .wa-overlay.show { animation: wa-arrive .45s cubic-bezier(.2, .8, .2, 1) both; }
+    @keyframes wa-arrive { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+    .wa-phone {
+      overflow: hidden; border-radius: 16px; background: #fff;
+      border: 1px solid #d7efe4; box-shadow: 0 14px 30px rgba(18, 78, 52, .18);
+    }
+    .wa-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; background: #075e54; color: #fff;
+    }
+    .wa-bar strong { font-size: 13px; }
+    .wa-bar span { font-size: 10px; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
+    .wa-body { padding: 8px 10px 10px; }
+    .wa-who { margin: 0; font-size: 12px; font-weight: 700; }
+    .wa-slot { margin: 2px 0 0; color: #667084; font-size: 11px; }
+    .wa-bubble {
+      margin: 8px 0 0; padding: 8px 10px; border-radius: 4px 12px 12px 12px; background: #d9fdd3;
+    }
+    .wa-bubble b { display: block; font-size: 12px; margin-bottom: 3px; }
+    .wa-bubble p { margin: 0; font-size: 12px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .wa-time { margin: 4px 0 0; text-align: right; color: #667781; font-size: 10px; }
+    .transcript {
+      position: absolute; z-index: 3; top: 4px; left: 16px; right: 14px;
+      bottom: calc(min(340px, 52%) + 28px);
+      overflow: auto; display: flex; flex-direction: column; gap: 8px;
+      padding: 4px 2px 12px;
+    }
+    .transcript::before { content: ""; flex: 1 1 auto; min-height: 0; }
+    .transcript-empty, .bubble {
+      margin: 0; border-radius: 16px; padding: 8px 12px; font-size: 13px;
+      box-shadow: var(--shadow);
+    }
+    .transcript-empty { background: rgba(255,255,255,.92); color: var(--muted); max-width: 100%; }
+    .transcript-empty strong { display: block; color: var(--ink); margin-bottom: 2px; }
+    .bubble { max-width: 92%; }
+    .bubble b { display: block; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+    .bubble.me { margin-left: auto; background: #fff; }
+    .bubble.them { margin-right: auto; background: #ece9ff; }
+    .call-stack {
+      position: absolute; z-index: 4; left: auto; right: 12px; bottom: 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .waves { display: flex; align-items: center; justify-content: center; gap: 3px; height: 42px; width: 196px; }
+    .waves span {
+      width: 3px; height: var(--bar); border-radius: 99px; transform-origin: center;
+      background: #3d3a86; opacity: .9;
+      animation: wave 1.15s ease-in-out infinite; animation-delay: var(--delay);
+    }
+    .waves.talk span { animation-duration: .55s; opacity: 1; background: #241f66; }
+    @keyframes wave { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+    #call-btn {
+      height: 52px; border: 0; border-radius: 999px; background: var(--green); color: #fff;
+      display: inline-flex; align-items: center; gap: 8px; padding: 0 18px 0 14px;
+      font-weight: 700; box-shadow: 0 10px 20px rgba(30, 163, 90, .28);
+    }
+    body.in-call #call-btn { display: none; }
+    body:not(.in-call) .live-dock { display: none; }
+    .live-dock {
+      display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.94);
+      border: 1px solid #eceef5; border-radius: 999px; padding: 8px 16px 8px 10px; box-shadow: var(--shadow);
+    }
+    .mini, #end-btn {
+      width: 46px; height: 46px; border: 0; border-radius: 50%; display: grid; place-items: center;
+    }
+    .mini { background: #eef1f6; color: #98a2b3; }
+    #end-btn { width: 58px; height: 58px; background: var(--rose); color: #fff; }
+    #end-btn:disabled { opacity: .45; }
+    #timer { min-width: 42px; font-variant-numeric: tabular-nums; color: #475467; font-weight: 600; }
+    #call-note { min-height: 0; max-width: 240px; text-align: center; color: #8a5a12; font-size: 12px; }
+    #call-note:empty { display: none; }
+    .board {
+      position: relative; min-width: 0; min-height: 0; overflow: auto;
+      padding: 42px 18px 6px 8px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .card, .banner {
+      position: relative; background: #fff; border: 1px solid #e7e9f2;
+      border-radius: 18px; box-shadow: var(--shadow);
+    }
+    .appointment, .flow-head, .section-heading {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .answering:empty { position: absolute; }
+    .answering:not(:empty) {
+      display: inline-flex; align-items: center; gap: 7px; border-radius: 999px;
+      background: #eefbf3; color: #157a42; padding: 3px 8px; font-weight: 600; font-size: 12px;
+    }
+    body.in-call .answering:not(:empty) { background: #e7f8ee; }
+    .answering:not(:empty)::before {
+      content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor;
+    }
+    body.in-call .answering:not(:empty)::before { animation: blink 1.4s ease infinite; }
+    @keyframes blink { 50% { opacity: .35; } }
+    .meta-row { z-index: 2; padding: 9px 14px 10px; }
+    .setup-heading { flex-wrap: wrap; gap: 4px 12px; }
+    .setup-status { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+    .demo-clock { position: relative; }
+    .demo-clock summary {
+      display: flex; align-items: center; gap: 6px; list-style: none; cursor: pointer;
+      padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px;
+      color: #475467; font-size: 12px; font-weight: 650; white-space: nowrap;
+    }
+    .demo-clock summary::-webkit-details-marker { display: none; }
+    .demo-clock summary::after {
+      content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .demo-clock[open] { z-index: 6; }
+    .demo-clock[open] summary { background: #f5f2ff; border-color: #d7cdf8; }
+    .demo-clock[open] summary::after { transform: translateY(2px) rotate(225deg); }
+    #desk-time { font-variant-numeric: tabular-nums; }
+    .demo-clock-panel {
+      position: absolute; top: calc(100% + 5px); right: 0; width: 166px; padding: 5px;
+      border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: var(--shadow);
+    }
+    .demo-clock-panel button {
+      display: block; width: 100%; border: 0; border-radius: 6px; padding: 6px 8px;
+      background: transparent; color: #475467; font-size: 12px; text-align: left;
+    }
+    .demo-clock-panel button:hover { background: #f8f9fc; }
+    .demo-clock-panel button[aria-pressed="true"] { background: #f5f2ff; color: #52438e; font-weight: 700; }
+    .demo-clock-panel #reset-btn { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 6px 6px; }
+    .setup-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .meta-control {
+      display: grid; grid-template-rows: auto auto 1fr; gap: 3px; min-width: 0;
+      padding: 0 12px;
+    }
+    .meta-control:first-child { padding-left: 0; }
+    .meta-control:last-child { padding-right: 0; }
+    .meta-control + .meta-control { border-left: 1px solid #eef0f5; }
+    .setup-label { color: #475467; font-size: 12px; font-weight: 700; }
+    .meta-control select, .setup-hours {
+      width: 100%; min-width: 0; min-height: 30px; border-radius: 8px;
+      padding: 4px 8px; font-weight: 650; font-size: 13px;
+    }
+    .meta-control select { border: 1px solid #e6e8f0; background: #f8f9fc; cursor: pointer; }
+    .meta-control small { color: var(--muted); font-size: 12px; line-height: 1.3; }
+    .setup-hours { display: flex; align-items: center; padding-inline: 0; }
+    #comfort-preview {
+      position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: min(340px, 46%);
+      max-height: 168px; overflow: auto; padding: 10px 14px; background: #fff;
+    }
+    #comfort-preview .eyebrow { color: var(--violet); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+    .care-copy { color: #344054; margin-top: 4px; }
+    .banner { display: none; padding: 12px 14px; background: #fff5f6; border-color: #f3c2c8; color: #8d2432; }
+    .banner.show { display: block; }
+    .banner h3 { font-size: 16px; }
+    .kicker, .eyebrow { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; }
+    .banner .kicker { color: var(--rose); }
+    .hospitals { margin: 6px 0 0; padding-left: 18px; }
+    .banner-top { display: flex; justify-content: space-between; gap: 8px; }
+    .live-badge {
+      display: none; border-radius: 999px; background: #eef2ff; color: #3d4ea8;
+      font-size: 10px; letter-spacing: .06em; padding: 3px 7px; font-weight: 700;
+    }
+    .live-update { box-shadow: 0 0 0 2px #9aabff, var(--shadow); }
+    .live-update > .section-heading .live-badge, .banner.show .live-badge { display: inline-flex; }
+    .appointment {
+      justify-content: flex-start; flex-wrap: wrap; gap: 5px 16px; padding: 8px 13px;
+      border-left: 3px solid #a69bef; background: linear-gradient(90deg, #f8f6ff, #fff 62%);
+    }
+    .appointment[data-state="confirmed"] { border-left-color: #75c697; background: linear-gradient(90deg, #f1fbf5, #fff 62%); }
+    .appointment[data-state="full"] { border-left-color: #b0b8c5; background: #fff; }
+    .appointment-copy { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+    .appointment h3 { font-size: 14px; }
+    .appointment p { color: var(--muted); font-size: 12px; }
+    .appointment-value { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+    .appointment strong { font-size: 22px; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .appointment[data-state="full"] strong { font-size: 16px; }
+    .appointment .confirm {
+      border-radius: 999px; padding: 3px 8px; background: #e7f8ee; color: #157a42; font-weight: 700; font-size: 12px;
+    }
+    .flow-card { padding: 10px 14px 10px; }
+    .flow-card h3 { font-size: 16px; }
+    .flow-head { flex-wrap: wrap; gap: 2px 12px; margin-bottom: 8px; }
+    .flow-grid {
+      --flow-cols: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+      display: grid; grid-template-columns: var(--flow-cols); gap: 10px;
+    }
+    .flow-steps {
+      grid-area: 1 / 1 / 2 / -1; display: grid; grid-template-columns: var(--flow-cols);
+      grid-template-areas: "voice . action" "language . storage" "sop . handoff"; gap: 6px 10px;
+      margin: 0; padding: 0; list-style: none;
+    }
+    #step-vertex { grid-area: voice; }
+    #step-language { grid-area: language; }
+    #step-grounding { grid-area: sop; }
+    #step-action { grid-area: action; }
+    #step-firestore { grid-area: storage; }
+    #step-handoff { grid-area: handoff; }
+    .flow-step {
+      display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center;
+      gap: 8px; min-height: 48px; padding: 5px 8px;
+      border: 1px solid #e6e8f1; background: #f8f9fc; border-radius: 10px;
+      transition: background .25s, border-color .25s, box-shadow .25s;
+    }
+    .step-number {
+      display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px;
+      background: #eceef6; color: #505c75; font-size: 10px; font-weight: 700;
+    }
+    .step-name, .step-role { display: block; }
+    .step-name { font-size: 13px; font-weight: 700; line-height: 1.2; }
+    .step-role { color: var(--muted); font-size: 12px; line-height: 1.25; }
+    .flow-step.featured { border-color: #bbb0fa; background: #f4f1ff; box-shadow: inset 3px 0 #6a5ae0; }
+    .flow-step.featured .step-number { color: white; background: #6251cf; }
+    .flow-stage {
+      grid-area: 1 / 2; position: relative; display: grid; align-items: stretch; min-width: 0;
+      border: 1px dashed #ded9f3; border-radius: 14px; padding: 6px; background: #fcfbff;
+    }
+    .flow-focus {
+      display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 8px 14px;
+      border: 1px solid #d5ccff; border-radius: 10px; background: #f4f1ff;
+      box-shadow: 0 5px 14px rgba(90, 78, 190, .12);
+    }
+    .flow-focus.arriving { animation: flow-arrive .42s cubic-bezier(.2, .75, .25, 1) both; }
+    @keyframes flow-arrive {
+      from { transform: translate(var(--from-x), var(--from-y)) scale(.65); opacity: .15; }
+      to { transform: none; opacity: 1; }
+    }
+    .flow-focus .step-now {
+      color: #5242af; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700;
+    }
+    .flow-focus strong { font-size: 17px; line-height: 1.2; margin-top: 3px; }
+    .center-detail { font-size: 13px; line-height: 1.3; color: #392d70; margin-top: 4px; overflow-wrap: anywhere; }
+    .center-proof { display: block; color: #5242af; font: 11px/1.3 "IBM Plex Mono", ui-monospace, monospace; margin-top: 6px; overflow-wrap: anywhere; }
+    .center-proof[hidden] { display: none; }
+    .flow-focus.alarm { background: #fff5f6; border-color: #f3c2c8; }
+    .flow-focus.alarm .step-now { color: var(--rose); }
+    .flow-focus.warn { background: #fffaf0; border-color: #f3ddb0; }
+    @media (max-width: 660px) {
+      .flow-grid { --flow-cols: repeat(2, minmax(0, 1fr)); }
+      .flow-stage { grid-area: 1 / 1 / 2 / -1; min-height: 116px; }
+      .flow-steps { grid-area: 2 / 1 / 3 / -1; grid-template-areas: "voice language" "sop action" "storage handoff"; }
+    }
+    .flow-log {
+      display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px;
+      margin-top: 6px; padding-top: 6px; min-height: 28px; border-top: 1px solid #eef0f5;
+    }
+    .flow-log-label { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .tape {
+      list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px;
+    }
+    .tape li {
+      font: 11px/1.35 "IBM Plex Mono", ui-monospace, monospace; color: #475467;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tape li:first-child { color: #3d3488; }
+    .tape-empty { color: var(--muted) !important; font-family: "DM Sans", system-ui, sans-serif !important; }
+    .slots-card, .handoff { padding: 10px 12px; }
+    .section-heading { margin-bottom: 6px; }
+    .section-heading h3 { font-size: 14px; }
+    .tiny, #night-pill, #tool-count { color: var(--muted); font-size: 12px; }
+    .slots-heading { flex-wrap: wrap; gap: 4px 12px; }
+    .slots-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+    #night-pill { font-size: 12px; }
+    #slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    .slot {
+      background: #f8f9fc; border: 1px solid #edf0f5; border-radius: 9px; padding: 6px 8px; min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .slot-time, .slot strong, .slot em, .slot-symptom { display: block; }
+    .slot-time { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .slot strong { font-size: 12px; font-weight: 600; }
+    .slot em, .slot-symptom { font-style: normal; font-size: 11px; color: var(--muted); }
+    .slot.booked { background: #f3fbf6; border-color: #e2f1e8; }
+    .slot.fresh { border-color: #b7e4c7; }
+    .slot.next { background: #f5f2ff; border-color: #d7cdf8; }
+    .slot.next em { color: #52438e; font-weight: 650; }
+    .checks-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid #e7e9f2; background: #fff; color: #475467; border-radius: 8px;
+      font-size: 12px; font-weight: 600; padding: 3px 8px;
+    }
+    .checks-toggle::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+    .checks-toggle[aria-expanded="true"] { background: #eceefe; color: #3d3488; border-color: #d9d6f5; }
+    .checks-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+    .clinic-checks { margin-top: 8px; }
+    .clinic-checks[hidden] { display: none; }
+    .sop-line { margin: 0 0 8px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    #latest-sop { color: var(--ink); font-weight: 700; }
+    #latest-sop.running { color: var(--violet); }
+    #tool-logs { max-height: 64px; overflow: auto; }
+    .log-row { padding: 4px 0; border-top: 1px solid #f0f2f6; font-size: 12px; }
+    .log-top { display: flex; justify-content: space-between; gap: 8px; }
+    .log-detail { color: var(--muted); }
+    .log-warning { color: var(--rose); }
+    .citation { display: inline-block; margin: 2px 4px 0 0; background: #f4f3ff; color: #4c4588; border-radius: 999px; padding: 1px 6px; font-size: 11px; }
+    .empty-state { color: var(--muted); font-size: 12px; }
+    .handoff-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .card-body { max-height: 60px; overflow: auto; }
+    .card-line { font-size: 12px; margin-top: 3px; }
+    .care-title { font-weight: 700; margin-top: 4px; }
+    @media (max-height: 860px) {
+      .transcript { bottom: calc(min(280px, 46%) + 20px); }
+      .card-body, #tool-logs { max-height: 56px; }
+      .appointment strong { font-size: 19px; }
+    }
+    @media (max-width: 1100px) {
+      body { overflow: auto; height: auto; }
+      .stage { grid-template-columns: 1fr; }
+      .caller { min-height: 640px; }
+      .caller-art { width: 420px; height: 390px; }
+      .transcript { bottom: 418px; }
+      .wa-overlay { bottom: 470px; }
+      .clinic-bg { width: min(100%, 760px); top: max(-80px, calc(86px - 18.75vw)); right: -40px; }
+      .handoff-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 660px) {
+      #slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .topbar { padding-inline: 14px; }
+      .setup-status:has(.answering:not(:empty)) .demo-clock-panel { left: 0; right: auto; }
+      .setup-fields { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+      .meta-control { padding-inline: 0; }
+      .meta-control + .meta-control { border-left: 0; border-top: 1px solid #eef0f5; padding-top: 7px; }
+      #comfort-preview { width: 100%; }
+      #slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <img class="clinic-bg" src="/media/clinic.jpg" alt="" />
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M3 14h2l2-5 3 10 3-8 2 3h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <strong>Heard-First Voice Desk</strong>
+        <small>AI voice receptionist for clinics</small>
+      </div>
+    </div>
+  </header>
+  <p id="key-banner" class="hidden" role="status"></p>
+
+  <main class="stage">
+    <section class="caller" aria-labelledby="patient-heading">
+      <h2 id="patient-heading" class="sr-only">Patient view</h2>
+      <div class="caller-art" aria-hidden="true">
+        <img class="caller-still" src="/media/caller.jpg" alt="" />
+        <img class="caller-live" src="/media/animation.gif" alt="" />
+      </div>
+      <aside id="wa-overlay" class="wa-overlay" hidden>
+        <div class="wa-phone">
+          <div class="wa-bar"><strong>WhatsApp</strong><span>Delivered</span></div>
+          <div class="wa-body">
+            <p class="wa-who" id="wa-overlay-who">Sharma Polyclinic</p>
+            <p class="wa-slot" id="wa-overlay-slot"></p>
+            <div class="wa-bubble">
+              <b id="wa-overlay-title">Comfort</b>
+              <p id="wa-overlay-copy"></p>
+            </div>
+            <p class="wa-time" id="wa-overlay-time"></p>
+          </div>
+        </div>
+      </aside>
+      <h2 id="call-heading" class="sr-only">Sharma Polyclinic</h2>
+      <h3 id="transcript-heading" class="sr-only">Live transcript</h3>
+      <div id="transcript" class="transcript" role="region" aria-labelledby="transcript-heading" aria-live="polite" tabindex="0"></div>
+      <div class="call-stack">
+        <div id="rings" class="waves" aria-hidden="true"></div>
+        <button id="call-btn" type="button" aria-label="Call clinic">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 3.8h2.8l1.1 2.8-1.8 1.1a11 11 0 0 0 5.7 5.7l1.1-1.8 2.8 1.1v2.8c0 .8-.7 1.5-1.5 1.5C9.2 16.9 5.1 12.8 5 6.3c0-.8.7-1.5 1.5-1.5Z"/></svg>
+          <span>Call clinic</span>
+        </button>
+        <div class="live-dock">
+          <button class="mini" type="button" tabindex="-1" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>
+          </button>
+          <button id="end-btn" type="button" aria-label="End call" disabled>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(135 12 12)" d="M6.5 3.8h2.8l1.1 2.8-1.8 1.1a11 11 0 0 0 5.7 5.7l1.1-1.8 2.8 1.1v2.8c0 .8-.7 1.5-1.5 1.5C9.2 16.9 5.1 12.8 5 6.3c0-.8.7-1.5 1.5-1.5Z"/></svg>
+          </button>
+          <button class="mini" type="button" tabindex="-1" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+          </button>
+          <span id="timer" aria-label="Call duration">00:00</span>
+        </div>
+        <p id="call-note" role="status"></p>
+      </div>
+    </section>
+
+    <section id="clipboard" class="board" aria-labelledby="board-heading">
+      <h2 id="board-heading" class="sr-only">Sharma Polyclinic workspace</h2>
+      <section class="card meta-row" aria-labelledby="setup-heading">
+        <div class="section-heading setup-heading">
+          <h3 id="setup-heading">Desk setup</h3>
+          <div class="setup-status">
+            <details class="demo-clock" id="demo-clock">
+              <summary><span class="sr-only">Demo timing: </span><span id="demo-mode">Night call</span><span aria-hidden="true">·</span><span id="desk-time">1:30 AM</span></summary>
+              <div class="demo-clock-panel" role="group" aria-label="Demo controls">
+                <button id="night-call" type="button" aria-pressed="true">Night call</button>
+                <button id="day-call" type="button" aria-pressed="false">Day call</button>
+                <button id="reset-btn" type="button">Reset demo</button>
+              </div>
+            </details>
+            <p class="answering" id="call-status" role="status"></p>
+          </div>
+        </div>
+        <div class="setup-fields">
+          <div class="meta-control">
+            <label class="setup-label" for="lang-select">Starting language</label>
+            <select id="lang-select" aria-describedby="language-help">
+              <option value="">Follow the caller</option>
+              <option>Hindi</option><option>Hinglish</option><option>Indian English</option>
+              <option>Gujarati</option><option>Kannada</option><option>Tamil</option>
+              <option>Telugu</option><option>Malayalam</option><option>Marathi</option>
+              <option>Bengali</option><option>Punjabi</option><option>Odia</option>
+            </select>
+            <small id="language-help">Switches if the caller switches.</small>
+          </div>
+          <div class="meta-control">
+            <span class="setup-label">Agent hours</span>
+            <b id="setup-opening" class="setup-hours">Desk opens 08:30 AM</b>
+            <small>Slots 09:00–11:30 · Set by the doctor.</small>
+          </div>
+          <div class="meta-control">
+            <label class="setup-label" for="comfort-select">Comfort card preview</label>
+            <select id="comfort-select" aria-describedby="comfort-help">
+              <option value="">Choose a card</option>
+              <option value="fever">Fever</option>
+              <option value="stomach">Stomach</option>
+              <option value="throat">Throat</option>
+              <option value="general">General</option>
+            </select>
+            <small id="comfort-help">The call chooses based on symptoms.</small>
+          </div>
+        </div>
+        <article id="comfort-preview" class="card" hidden>
+          <p class="eyebrow">Doctor-approved comfort guidance</p>
+          <p id="comfort-title" class="care-title"></p>
+          <p id="comfort-copy" class="care-copy"></p>
+          <p id="comfort-hi" class="care-copy"></p>
+        </article>
+      </section>
+
+      <div id="emergency" class="banner" role="alert" aria-live="assertive"></div>
+
+      <article id="appointment" class="card appointment" aria-labelledby="appointment-heading" data-state="open">
+        <div class="appointment-copy">
+          <h3 id="appointment-heading">Next available slot</h3>
+          <p id="appointment-who">This morning · Dr. Arvind Sharma</p>
+        </div>
+        <div class="appointment-value">
+          <strong id="appointment-when">09:30 AM</strong>
+          <span id="appointment-badge" class="confirm" hidden>Confirmed</span>
+        </div>
+      </article>
+
+      <article class="card flow-card">
+        <div class="flow-head"><h3>Live system flow</h3><span class="tiny">Steps shown at reading pace · <span id="flow-model">gemini-3.8-live</span></span></div>
+        <div class="flow-grid">
+          <ol class="flow-steps" aria-label="What each part of the voice desk does">
+            <li class="flow-step" id="step-vertex">
+              <span class="step-number" aria-hidden="true">01</span>
+              <div><span class="step-name">Vertex AI Live</span><span class="step-role">Listens and speaks in real time</span></div>
+            </li>
+            <li class="flow-step" id="step-language">
+              <span class="step-number" aria-hidden="true">02</span>
+              <div><span class="step-name">Language</span><span class="step-role">Follows the caller’s language</span></div>
+            </li>
+            <li class="flow-step" id="step-grounding">
+              <span class="step-number" aria-hidden="true">03</span>
+              <div><span class="step-name">Clinic SOP grounding</span><span class="step-role">Checks clinic rules and red flags</span></div>
+            </li>
+            <li class="flow-step" id="step-action">
+              <span class="step-number" aria-hidden="true">04</span>
+              <div><span class="step-name">Agent action</span><span class="step-role">Finds a slot, books, or escalates</span></div>
+            </li>
+            <li class="flow-step" id="step-firestore">
+              <span class="step-number" aria-hidden="true">05</span>
+              <div><span class="step-name">Cloud Firestore</span><span class="step-role">Saves updates to the clinic board</span></div>
+            </li>
+            <li class="flow-step" id="step-handoff">
+              <span class="step-number" aria-hidden="true">06</span>
+              <div><span class="step-name">Handoff</span><span class="step-role">Prepares the WhatsApp card and doctor brief</span></div>
+            </li>
+          </ol>
+          <div class="flow-stage">
+            <div class="flow-focus" id="flow-center" role="status" aria-atomic="true">
+              <span class="step-now" id="flow-center-status">Call walkthrough</span>
+              <strong id="flow-center-name">Ready for the next call</strong>
+              <span class="center-detail" id="flow-center-detail">During a call, each part’s work appears here in order.</span>
+              <span class="center-proof" id="flow-center-proof" hidden></span>
+            </div>
+          </div>
+        </div>
+        <div class="flow-log">
+          <span class="flow-log-label" id="flow-log-label">Live event log</span>
+          <ol class="tape" id="flow-tape" aria-labelledby="flow-log-label"><li class="tape-empty">Events appear here as the desk works.</li></ol>
+        </div>
+        <div id="enterprise-trace" class="sr-only"></div>
+      </article>
+
+      <article class="card slots-card">
+        <div class="section-heading slots-heading">
+          <h3 id="board-label">Next morning OPD</h3>
+          <div class="slots-tools">
+            <span id="night-pill">Physical desk closed</span>
+            <button id="checks-toggle" type="button" class="checks-toggle" aria-expanded="false" aria-controls="clinic-checks">Clinic checks</button>
+          </div>
+        </div>
+        <div id="slots"></div>
+        <div id="clinic-checks" class="clinic-checks" hidden>
+          <p class="sop-line">Latest SOP <span id="latest-sop">No SOP check yet</span></p>
+          <div class="section-heading">
+            <h3 id="tools-heading">SOP citation</h3>
+            <span id="tool-count" class="tiny">0 calls</span>
+          </div>
+          <div id="tool-logs" class="pane" role="region" aria-labelledby="tools-heading" tabindex="0"></div>
+        </div>
+      </article>
+
+      <div class="handoff-row">
+        <article id="wa-card" class="card handoff">
+          <div class="section-heading">
+            <h3 id="whatsapp-heading">Patient WhatsApp</h3>
+            <span class="live-badge">LIVE UPDATE</span>
+          </div>
+          <div id="patient-card" class="card-body" role="region" aria-labelledby="whatsapp-heading" tabindex="0"></div>
+        </article>
+        <article id="brief-card" class="card handoff">
+          <div class="section-heading">
+            <div>
+              <h3 id="brief-heading">08:30 AM shift brief</h3>
+            </div>
+            <span class="live-badge">LIVE UPDATE</span>
+          </div>
+          <div id="doctor-card" class="card-body" role="region" aria-labelledby="brief-heading" tabindex="0"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Audio contract: mic 16 kHz PCM in, speaker 24 kHz PCM out. Do not change these rates.
+    const INPUT_SAMPLE_RATE = 16000;
+    const OUTPUT_SAMPLE_RATE = 24000;
+
+    const samplePrompts = [
+      ["Hindi · Fever", "Kal raat se tez bukhar aur body ache hai, subah doctor ko dikhana hai.", false],
+      ["Gujarati · Eye", "કાલથી આંખમાં બળતરા અને લાલાશ છે. સવારે ડૉક્ટરને બતાવવું છે.", false],
+      ["Kannada · Stomach", "ಬೆಳಿಗ್ಗೆಯಿಂದ ಹೊಟ್ಟೆ ನೋವು ಮತ್ತು ವಾಕರಿಕೆ ಇದೆ. ಡಾಕ್ಟರ್ ಅನ್ನು ನೋಡಿಸಬೇಕು.", false],
+      ["Red Flag · Chest Pain", "Mujhe chest mein tez dard ho raha hai, saans lene mein dikkat ho rahi hai.", true],
+    ];
+
+    const rings = document.getElementById("rings");
+    const timerEl = document.getElementById("timer");
+    const statusEl = document.getElementById("call-status");
+    const noteEl = document.getElementById("call-note");
+    const transcriptEl = document.getElementById("transcript");
+    const callBtn = document.getElementById("call-btn");
+    const endBtn = document.getElementById("end-btn");
+    const deskTime = document.getElementById("desk-time");
+
+    let ws = null;
+    let callGen = 0;
+    let micCtx = null;
+    let playCtx = null;
+    let micStream = null;
+let processor = null;
+  let micSource = null;
+  let muteGain = null;
+    let liveReady = false;
+    let callActive = false;
+    let connecting = false;
+    let nextPlayTime = 0;
+    const activeSources = new Set();
+    let lines = [];
+    let timerHandle = 0;
+    let pingHandle = 0;
+    let startedAt = 0;
+    let speaking = false;
+
+    function setStatus(text) {
+      statusEl.textContent = text;
+    }
+
+    function setNote(text) {
+      noteEl.textContent = text || "";
+    }
+
+    function renderLines() {
+      transcriptEl.replaceChildren();
+      if (!lines.length) {
+        const empty = document.createElement("p");
+        empty.className = "transcript-empty";
+        const title = document.createElement("strong");
+        title.textContent = "The desk greets first.";
+        empty.append(title, "Speak in your preferred language. Both sides appear here.");
+        transcriptEl.appendChild(empty);
+        return;
+      }
+      for (const line of lines) {
+        const bubble = document.createElement("p");
+        bubble.className = "bubble " + (line.role === "user" ? "me" : "them");
+        const who = document.createElement("b");
+        who.textContent = line.role === "user" ? "Caller" : "Desk";
+        const body = document.createElement("span");
+        body.textContent = line.text;
+        bubble.append(who, body);
+        transcriptEl.appendChild(bubble);
+      }
+      transcriptEl.scrollTop = transcriptEl.scrollHeight;
+    }
+
+    function pushTranscript(role, text, close) {
+      if (!text) return;
+      const firstCallerLine = role === "user" && !lines.some((line) => line.role === "user");
+      const last = lines[lines.length - 1];
+      if (last && last.role !== role) last.closed = true;
+      if (last && last.role === role && !last.closed && !close) {
+        if (text.startsWith(last.text) || last.text.startsWith(text)) {
+          last.text = text.length >= last.text.length ? text : last.text;
+        } else if (!last.text.endsWith(text)) {
+          last.text += text;
+        }
+      } else {
+        lines.push({ role, text, closed: !!close });
+      }
+      if (close && lines.length) lines[lines.length - 1].closed = true;
+      renderLines();
+      if (firstCallerLine) {
+        queueFlow("step-language", "Adapting", "The caller has spoken. The desk follows their language.");
+      }
+    }
+
+    function closeOpenBubble() {
+      const last = lines[lines.length - 1];
+      if (last) last.closed = true;
+    }
+
+    function stopPlayback() {
+      for (const node of activeSources) {
+        try { node.stop(0); } catch (err) { /* already ended */ }
+      }
+      activeSources.clear();
+      nextPlayTime = 0;
+      speaking = false;
+      rings.classList.remove("talk");
+    }
+
+    function playPcmBase64(b64) {
+      if (!playCtx) return;
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      const length = bytes.byteLength - (bytes.byteLength % 2);
+      if (length < 2) return;
+      const copy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + length);
+      const pcm = new Int16Array(copy);
+      const floats = new Float32Array(pcm.length);
+      for (let i = 0; i < pcm.length; i += 1) floats[i] = pcm[i] / 32768;
+      const buffer = playCtx.createBuffer(1, floats.length, OUTPUT_SAMPLE_RATE);
+      buffer.copyToChannel(floats, 0);
+      const source = playCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(playCtx.destination);
+      const now = playCtx.currentTime;
+      if (nextPlayTime < now) nextPlayTime = now + 0.04;
+      source.start(nextPlayTime);
+      nextPlayTime += buffer.duration;
+      activeSources.add(source);
+      speaking = true;
+      rings.classList.add("talk");
+      source.onended = () => {
+        activeSources.delete(source);
+        if (activeSources.size === 0) {
+          speaking = false;
+          rings.classList.remove("talk");
+          if (liveReady && statusEl.textContent === "Speaking") {
+            setStatus("Listening");
+            setActivity("vertex", "listening");
+          }
+        }
+      };
+    }
+
+    function downsample(buffer, fromRate, toRate) {
+      if (fromRate === toRate) return buffer;
+      const ratio = fromRate / toRate;
+      const newLength = Math.max(1, Math.round(buffer.length / ratio));
+      const result = new Float32Array(newLength);
+      let offset = 0;
+      for (let i = 0; i < newLength; i += 1) {
+        const next = Math.min(buffer.length, Math.round((i + 1) * ratio));
+        let sum = 0;
+        let count = 0;
+        for (let j = offset; j < next; j += 1) {
+          sum += buffer[j];
+          count += 1;
+        }
+        result[i] = count ? sum / count : 0;
+        offset = next;
+      }
+      return result;
+    }
+
+    function floatToPcm16(float32) {
+      const out = new Int16Array(float32.length);
+      for (let i = 0; i < float32.length; i += 1) {
+        const sample = Math.max(-1, Math.min(1, float32[i]));
+        out[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+      }
+      return new Uint8Array(out.buffer);
+    }
+
+    function bytesToBase64(bytes) {
+      let binary = "";
+      const step = 0x8000;
+      for (let i = 0; i < bytes.length; i += step) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+      }
+      return btoa(binary);
+    }
+
+    function handleServerMessage(message) {
+      if (message.activity) setActivity(message.activity.service, message.activity.phase, message.activity);
+      if (message.status === "live") {
+        liveReady = true;
+        callActive = true;
+        connecting = false;
+        liveModel = message.model || liveModel;
+        liveVoice = message.voice || liveVoice;
+        callBtn.disabled = true;
+        endBtn.disabled = false;
+        rings.classList.add("live");
+        setStatus("Listening");
+        setActivity("vertex", "listening");
+        setNote("");
+        startTimer();
+        startMic();
+        return;
+      }
+      if (message.interrupted) {
+        stopPlayback();
+        closeOpenBubble();
+        setStatus("Listening");
+        noteBarge();
+        setActivity("vertex", "listening");
+      } else if (message.audio) {
+        playPcmBase64(message.audio);
+        setStatus("Speaking");
+        setActivity("vertex", "speaking");
+      }
+      if (message.transcript && message.transcript.text) {
+        pushTranscript(message.transcript.role === "user" ? "user" : "agent", message.transcript.text, false);
+      }
+      if (message.turn_complete) {
+        closeOpenBubble();
+        if (!speaking) setStatus("Listening");
+      }
+      if (message.state_updated || message.tool) refresh();
+      if (message.error) {
+        setNote(message.error);
+        setStatus("Desk unavailable");
+        setActivity("vertex", "failed");
+      }
+    }
+
+    async function startMic() {
+      if (!micStream || !micCtx || !ws) return;
+      micSource = micCtx.createMediaStreamSource(micStream);
+      processor = micCtx.createScriptProcessor(2048, 1, 1);
+      muteGain = micCtx.createGain();
+      muteGain.gain.value = 0;
+      processor.onaudioprocess = (event) => {
+        if (!liveReady || !ws || ws.readyState !== WebSocket.OPEN) return;
+        const input = event.inputBuffer.getChannelData(0);
+        const down = downsample(input, micCtx.sampleRate, INPUT_SAMPLE_RATE);
+        const pcm = floatToPcm16(down);
+        ws.send(JSON.stringify({ audio: bytesToBase64(pcm) }));
+      };
+      micSource.connect(processor);
+      processor.connect(muteGain);
+      muteGain.connect(micCtx.destination);
+    }
+
+    function startTimer() {
+      startedAt = Date.now();
+      clearInterval(timerHandle);
+      timerHandle = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+        const mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
+        const ss = String(elapsed % 60).padStart(2, "0");
+        timerEl.textContent = mm + ":" + ss;
+      }, 250);
+    }
+
+    function stopTimer() {
+      clearInterval(timerHandle);
+    }
+
+    async function startCall() {
+      if (connecting || callActive) return;
+      const gen = ++callGen;
+      connecting = true;
+      document.body.classList.add("in-call");
+      callBtn.disabled = true;
+      endBtn.disabled = false;
+      servicePhases.clear();
+      clearFlowMemory();
+      setActivity("vertex", "preparing");
+      setNote("");
+      setStatus("Connecting to the desk…");
+      lines = [];
+      renderLines();
+      stopPlayback();
+      try {
+        await openAudio(gen);
+      } catch (err) {
+        if (gen !== callGen) return;
+        finishCall();
+        setNote(err && err.message ? err.message : "Could not open the call.");
+      }
+    }
+
+    async function openAudio(gen) {
+      try {
+        playCtx = playCtx || new AudioContext({ sampleRate: OUTPUT_SAMPLE_RATE });
+      } catch (err) {
+        playCtx = playCtx || new AudioContext();
+      }
+      await playCtx.resume();
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        });
+        if (gen !== callGen) {
+          micStream.getTracks().forEach((track) => track.stop());
+          micStream = null;
+          return;
+        }
+        try {
+          micCtx = new AudioContext({ sampleRate: INPUT_SAMPLE_RATE });
+        } catch (err) {
+          micCtx = new AudioContext();
+        }
+        await micCtx.resume();
+      } catch (err) {
+        if (gen !== callGen) return;
+        setNote("Microphone is off. Tap a sample line and the desk will still hear the text.");
+      }
+      if (gen !== callGen) return;
+      const protocol = location.protocol === "https:" ? "wss" : "ws";
+      const language = document.getElementById("lang-select").value;
+      const languageQuery = language ? "?language=" + encodeURIComponent(language) : "";
+      ws = new WebSocket(protocol + "://" + location.host + "/ws" + languageQuery);
+      ws.onmessage = (event) => {
+        try { handleServerMessage(JSON.parse(event.data)); } catch (err) { /* ignore malformed */ }
+      };
+      ws.onerror = () => setNote("The call socket failed.");
+      ws.onclose = () => {
+        if (callActive || connecting) {
+          finishCall(liveReady ? "" : "Could not reach the desk");
+        }
+      };
+      pingHandle = setInterval(() => {
+        if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ ping: true }));
+      }, 15000);
+    }
+
+    function finishCall(statusText = "") {
+      callGen += 1;
+      callActive = false;
+      document.body.classList.remove("in-call");
+      connecting = false;
+      liveReady = false;
+      clearInterval(pingHandle);
+      stopTimer();
+      stopPlayback();
+      if (processor) {
+        processor.onaudioprocess = null;
+        try { processor.disconnect(); } catch (err) { /* already gone */ }
+        processor = null;
+      }
+      if (micSource) {
+        try { micSource.disconnect(); } catch (err) { /* already gone */ }
+        micSource = null;
+      }
+      if (muteGain) {
+        try { muteGain.disconnect(); } catch (err) { /* already gone */ }
+        muteGain = null;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach((track) => track.stop());
+        micStream = null;
+      }
+      if (micCtx) {
+        micCtx.close();
+        micCtx = null;
+      }
+      rings.classList.remove("live", "talk");
+      servicePhases.delete("vertex");
+      paintReceivedCard();
+      for (const [key, step] of openFlowSteps) {
+        finishFlowStep(key, step.id, "Interrupted", "The call ended before this step reported a result.", step.proof, "warn");
+      }
+      for (const [service, phase] of servicePhases) {
+        if (phase === "running") servicePhases.delete(service);
+      }
+      renderTrace();
+      callBtn.disabled = false;
+      endBtn.disabled = true;
+      setStatus(statusText);
+      const socket = ws;
+      ws = null;
+      if (socket && socket.readyState === WebSocket.OPEN) socket.close();
+    }
+
+    function endCall() {
+      finishCall();
+    }
+
+    function showPhrase(button, text) {
+      document.querySelectorAll("#sample-prompts .chip").forEach((chip) => {
+        chip.classList.toggle("selected", chip === button);
+        chip.setAttribute("aria-pressed", String(chip === button));
+      });
+      const box = document.getElementById("phrase-box");
+      document.getElementById("phrase-text").textContent = text;
+      box.hidden = false;
+      const copy = document.getElementById("phrase-copy");
+      copy.classList.remove("copied");
+      copy.setAttribute("aria-label", "Copy phrase");
+      copy.querySelector("span").textContent = "Copy";
+    }
+
+    function mountPrompts(rootId, items) {
+      const root = document.getElementById(rootId);
+      items.forEach(([label, text, danger]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "chip" + (danger ? " danger" : "");
+        button.textContent = label;
+        button.title = text;
+        button.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-controls", "phrase-box");
+        button.addEventListener("click", () => {
+          showPhrase(button, text);
+          if (ws && ws.readyState === WebSocket.OPEN && liveReady) {
+            pushTranscript("user", text, true);
+            ws.send(JSON.stringify({ text }));
+            stopPlayback();
+          }
+        });
+        root.appendChild(button);
+      });
+    }
+
+    function esc(value) {
+      return String(value ?? "");
+    }
+
+    function fillCard(node, emptyText, nodeBuilder) {
+      node.replaceChildren();
+      if (!nodeBuilder) {
+        const p = document.createElement("p");
+        p.className = "empty-state";
+        p.textContent = emptyText;
+        node.appendChild(p);
+      } else {
+        nodeBuilder(node);
+      }
+    }
+
+    function addLine(parent, label, value) {
+      if (!value) return;
+      const row = document.createElement("p");
+      row.className = "card-line";
+      const b = document.createElement("b");
+      b.textContent = label + " ";
+      row.append(b, document.createTextNode(esc(value)));
+      parent.appendChild(row);
+    }
+
+    // Older board payloads can still contain citation titles without IDs.
+    const SOP_REFERENCE_IDS = new Map([
+      ["Clinic SOP · Hours", "sop-hours"],
+      ["Clinic SOP · Booking", "sop-booking"],
+      ["Clinic SOP · Red flags", "sop-red-flags"],
+      ["Clinic SOP · Hospitals", "sop-hospitals"],
+      ["Doctor-approved comfort · Fever", "comfort-fever"],
+      ["Doctor-approved comfort · Stomach", "comfort-stomach"],
+      ["Doctor-approved comfort · Throat", "comfort-throat"],
+      ["Doctor-approved comfort · General", "comfort-general"],
+      ["Clinic SOP · Limits", "sop-limits"],
+    ]);
+    const SOP_WALKTHROUGH = {
+      "sop-hours": "The desk checked the clinic’s opening hours.",
+      "sop-booking": "The desk checked how to book the next available appointment.",
+      "sop-red-flags": "The desk checked when to direct a caller to emergency care.",
+      "sop-hospitals": "The desk looked up the clinic-approved emergency hospitals.",
+      "sop-limits": "The desk checked what advice the clinic allows it to give.",
+      "comfort-fever": "The desk found the doctor-approved comfort guidance for fever.",
+      "comfort-stomach": "The desk found the doctor-approved comfort guidance for stomach discomfort.",
+      "comfort-throat": "The desk found the doctor-approved comfort guidance for throat discomfort.",
+      "comfort-general": "The desk found the doctor-approved general comfort guidance.",
+    };
+
+    const traceRoot = document.getElementById("enterprise-trace");
+    const TRACE_PILLS = [
+      ["vertex", "Vertex AI Live Audio", "Vertex AI Live", "gemini-3.8-live", "Hears and responds to the caller", "Session opened"],
+      ["grounding", "Enterprise SOP Grounding", "Clinic SOP grounding", "consult_clinic_kb", "Checks clinic rules and cites them", "SOP checked"],
+      ["firestore", "Cloud Firestore Sync", "Cloud Firestore", "Board persistence", "Saves bookings, briefs and alerts", "Board saved"],
+    ].map(([key, service, label, caption, description, status]) => {
+      const pill = document.createElement("div");
+      pill.className = "trace-pill";
+      pill.dataset.service = key;
+      const title = document.createElement("strong");
+      title.textContent = label;
+      const role = document.createElement("span");
+      role.className = "trace-role";
+      role.textContent = caption;
+      const desc = document.createElement("span");
+      desc.className = "trace-desc";
+      desc.textContent = description;
+      const meta = document.createElement("span");
+      meta.className = "trace-meta";
+      const dot = document.createElement("span");
+      dot.className = "trace-light";
+      dot.setAttribute("aria-hidden", "true");
+      const text = document.createElement("span");
+      meta.append(dot, text);
+      pill.append(title, role, desc, meta);
+      traceRoot.appendChild(pill);
+      return { key, service, status, pill, text, signature: "" };
+    });
+
+    const activityLabels = {
+      vertex: { preparing: "Preparing call", connecting: "Connecting", listening: "Listening", speaking: "Speaking", failed: "Unavailable" },
+      grounding: { running: "Checking SOP…", verified: "SOP checked", failed: "Check failed" },
+      firestore: { running: "Saving to Firestore…", saved: "Board saved", memory: "In-memory only" },
+    };
+    const servicePhases = new Map();
+    const tape = [];
+    const ACTION_TOOLS = ["check_clinic_status", "nearest_slot", "book_appointment", "escalate_emergency"];
+    const HANDOFF_TOOLS = ["send_patient_whatsapp", "send_doctor_brief"];
+    let traceState = {};
+    let comfortCards = [];
+    let liveModel = "gemini-3.8-live";
+    let liveVoice = "Kore";
+    let lastCitation = "";
+    let lastCollection = "";
+    let bargeUntil = 0;
+    const flowQueue = [];
+    const openFlowSteps = new Map();
+    let flowTimer = 0;
+    let shownFlow = null;
+    let flowHoldUntil = 0;
+    const FLOW_HOLD_MS = 2800;
+    const RESULT_READ_MS = 1800;
+
+    function clearFlowMemory() {
+      tape.length = 0;
+      lastCitation = "";
+      lastCollection = "";
+      servicePhases.delete("firestore-sig");
+      bargeUntil = 0;
+      clearTimeout(flowTimer);
+      flowTimer = 0;
+      flowQueue.length = 0;
+      openFlowSteps.clear();
+      shownFlow = null;
+      flowHoldUntil = 0;
+      paintFlow();
+      renderTape();
+    }
+
+    function paintFlow(animate = false) {
+      const step = shownFlow;
+      const source = step && document.getElementById(step.id);
+      const center = document.getElementById("flow-center");
+      for (const card of document.querySelectorAll(".flow-step")) {
+        card.classList.toggle("featured", card === source);
+        if (card === source) card.setAttribute("aria-current", "step");
+        else card.removeAttribute("aria-current");
+      }
+      document.getElementById("flow-center-status").textContent = source
+        ? source.querySelector(".step-number").textContent + " · " + step.state
+        : "Call walkthrough";
+      document.getElementById("flow-center-name").textContent = source
+        ? source.querySelector(".step-name").textContent
+        : "Ready for the next call";
+      document.getElementById("flow-center-detail").textContent = step
+        ? step.detail : "During a call, each part’s work appears here in order.";
+      const proof = document.getElementById("flow-center-proof");
+      proof.textContent = step?.proof || "";
+      proof.hidden = !step?.proof;
+      center.classList.toggle("alarm", step?.tone === "alarm");
+      center.classList.toggle("warn", step?.tone === "warn");
+      if (!step || animate) center.classList.remove("arriving");
+      if (!source || !animate) return;
+      const from = source.getBoundingClientRect();
+      const to = center.getBoundingClientRect();
+      center.style.setProperty("--from-x", (from.left + from.width / 2 - to.left - to.width / 2) + "px");
+      center.style.setProperty("--from-y", (from.top + from.height / 2 - to.top - to.height / 2) + "px");
+      center.classList.add("arriving");
+    }
+
+    function advanceFlow() {
+      flowTimer = 0;
+      if (!flowQueue.length) return;
+      const wait = flowHoldUntil - performance.now();
+      if (wait > 0) {
+        flowTimer = setTimeout(advanceFlow, wait);
+        return;
+      }
+      const previous = shownFlow;
+      shownFlow = flowQueue.shift();
+      flowHoldUntil = performance.now() + FLOW_HOLD_MS;
+      paintFlow(previous?.id !== shownFlow.id);
+      if (flowQueue.length) flowTimer = setTimeout(advanceFlow, FLOW_HOLD_MS);
+    }
+
+    function queueFlow(id, state, detail, proof = "", tone = "") {
+      const step = { id, state, detail, proof, tone };
+      flowQueue.push(step);
+      if (!flowTimer) advanceFlow();
+      return step;
+    }
+
+    function startFlowStep(key, id, detail, proof) {
+      if (!openFlowSteps.has(key)) {
+        openFlowSteps.set(key, queueFlow(id, "Started", detail, proof));
+      }
+    }
+
+    function finishFlowStep(key, id, state, detail, proof, tone = "") {
+      const step = openFlowSteps.get(key);
+      openFlowSteps.delete(key);
+      // Fast work may finish before the card is shown. Keep its place and show the result.
+      if (!step || (step !== shownFlow && !flowQueue.includes(step))) {
+        queueFlow(id, state, detail, proof, tone);
+        return;
+      }
+      Object.assign(step, { state, detail, proof, tone });
+      if (step === shownFlow) {
+        flowHoldUntil = Math.max(flowHoldUntil, performance.now() + RESULT_READ_MS);
+        paintFlow();
+      }
+    }
+
+    function pushTape(text) {
+      if (!text || tape[0] === text) return;
+      tape.unshift(text);
+      if (tape.length > 3) tape.length = 3;
+      renderTape();
+    }
+
+    function renderTape() {
+      const list = document.getElementById("flow-tape");
+      list.replaceChildren();
+      if (!tape.length) {
+        const item = document.createElement("li");
+        item.className = "tape-empty";
+        item.textContent = "Events appear here as the desk works.";
+        list.appendChild(item);
+        return;
+      }
+      for (const line of tape) {
+        const item = document.createElement("li");
+        item.textContent = line;
+        list.appendChild(item);
+      }
+    }
+
+    function noteBarge() {
+      const now = Date.now();
+      if (now < bargeUntil) return;
+      bargeUntil = now + 1600;
+      pushTape("barge-in · playback stopped");
+      queueFlow("step-vertex", "Interruption", "The caller interrupted, so the desk stopped speaking and listened.");
+    }
+
+    function setActivity(service, phase, extra) {
+      if (service === "tool") {
+        const { tool, detail, status } = extra || {};
+        if (tool && ["done", "failed"].includes(phase)) pushTape(tool + " → " + (detail || phase));
+        if (ACTION_TOOLS.includes(tool) || HANDOFF_TOOLS.includes(tool)) showToolStep(tool, phase, detail, status);
+        renderFlow();
+        return;
+      }
+      if (service === "firestore") {
+        if (extra?.collection) lastCollection = extra.collection;
+        const signature = phase + "|" + lastCollection;
+        const repeat = servicePhases.get("firestore-sig") === signature;
+        servicePhases.set("firestore-sig", signature);
+        servicePhases.set("firestore", phase);
+        if (!repeat) {
+          const key = "firestore:" + lastCollection;
+          if (phase === "running") {
+            startFlowStep(key, "step-firestore", "Saving an update to the clinic board.", lastCollection);
+          } else if (phase === "saved") {
+            const proof = [lastCollection, "asia-south1"].filter(Boolean).join(" · ");
+            finishFlowStep(key, "step-firestore", "Saved", "The clinic board update was saved in Cloud Firestore.", proof);
+            if (lastCollection) pushTape("Firestore " + proof);
+          } else if (phase === "memory") {
+            finishFlowStep(key, "step-firestore", "Fallback", "Cloud storage was unavailable. The board update stayed in memory.", lastCollection, "warn");
+          }
+        }
+        renderTrace();
+        return;
+      }
+      if (!activityLabels[service]?.[phase]) return;
+      const previous = servicePhases.get(service);
+      if (service === "grounding") {
+        const citation = extra?.detail;
+        if (phase === "running") {
+          startFlowStep("sop", "step-grounding", "Looking up the clinic rules that apply to this call.", "consult_clinic_kb");
+        } else if (phase === "verified" && (previous !== phase || (citation && lastCitation !== citation))) {
+          if (citation) lastCitation = citation;
+          finishFlowStep("sop", "step-grounding", "Rule matched",
+            Object.hasOwn(SOP_WALKTHROUGH, citation) ? SOP_WALKTHROUGH[citation] : "The desk found a clinic rule to guide its reply.",
+            ["consult_clinic_kb", citation].filter(Boolean).join(" → "));
+        } else if (phase === "failed" && previous !== phase) {
+          finishFlowStep("sop", "step-grounding", "Lookup failed", "The clinic rules could not be retrieved.", "consult_clinic_kb", "warn");
+        }
+      }
+      if (previous === phase) {
+        if (service === "grounding") renderFlow();
+        return;
+      }
+      servicePhases.set(service, phase);
+      if (service === "vertex") showVoiceStep(phase);
+      renderTrace();
+      if (phase === "verified") {
+        const badge = TRACE_PILLS.find((item) => item.key === service);
+        pulseTrace(badge.pill);
+      }
+    }
+
+    function showVoiceStep(phase) {
+      const proof = [liveModel, liveVoice, "us-central1"].join(" · ");
+      if (phase === "preparing" || phase === "connecting") {
+        startFlowStep("voice", "step-vertex", "Opening the live voice connection.", proof);
+      } else if (phase === "listening" && openFlowSteps.has("voice")) {
+        finishFlowStep("voice", "step-vertex", "Connected", "The voice line is open and listening to the caller.", proof);
+      } else if (phase === "speaking" && (flowQueue.at(-1) || shownFlow)?.id !== "step-vertex") {
+        queueFlow("step-vertex", "Speaking", "The desk is speaking its reply to the caller.", proof);
+      } else if (phase === "failed") {
+        finishFlowStep("voice", "step-vertex", "Unavailable", "The live voice connection reported an error.", proof, "warn");
+      }
+    }
+
+    function showToolStep(tool, phase, detail, status) {
+      const handoff = HANDOFF_TOOLS.includes(tool);
+      const id = handoff ? "step-handoff" : "step-action";
+      const descriptions = {
+        check_clinic_status: "Checking when the physical clinic desk is open.",
+        nearest_slot: "Looking for the next available morning appointment.",
+        book_appointment: "Booking the agreed morning appointment.",
+        escalate_emergency: "Escalating a red flag instead of booking a routine visit.",
+        send_patient_whatsapp: "Preparing the patient’s WhatsApp comfort card.",
+        send_doctor_brief: "Preparing the doctor’s 08:30 AM shift brief.",
+      };
+      if (phase === "running") {
+        startFlowStep(tool, id, descriptions[tool], tool);
+        return;
+      }
+      if (!["done", "failed"].includes(phase)) return;
+      const proof = [tool, detail].filter(Boolean).join(" → ");
+      const results = {
+        check_clinic_status: status === "ok" ? (detail || "The desk checked the clinic hours.") : "",
+        nearest_slot: status === "ok" && detail ? "Next available appointment: " + detail + "."
+          : status === "full" ? "No morning appointments are available." : "",
+        book_appointment: status === "booked" ? "Appointment confirmed" + (detail?.startsWith("booked ") ? " for " + detail.slice(7) + "." : ".") : "",
+        escalate_emergency: status === "escalated" ? "Routine booking stopped. The desk has directions for Apollo and Narayana, HSR Layout." : "",
+        send_patient_whatsapp: status === "sent" ? "The patient’s comfort card is ready on the board." : "",
+        send_doctor_brief: status === "sent" ? "The doctor’s shift brief is ready on the board." : "",
+      };
+      const result = phase === "failed" ? "" : results[tool];
+      finishFlowStep(tool, id, result ? "Result" : "Not completed",
+        result || "This step did not complete successfully.", proof,
+        tool === "escalate_emergency" && result ? "alarm" : result ? "" : "warn");
+    }
+
+    function pulseTrace(pill) {
+      pill.classList.remove("fire");
+      void pill.offsetWidth;
+      pill.classList.add("fire");
+    }
+
+    // Trace times are IST wall-clock stamps. Compare relative ages across midnight.
+    function traceAge(stamp) {
+      const parsed = /^(\d+):(\d+):(\d+) (AM|PM)$/.exec(stamp || "");
+      if (!parsed) return Infinity;
+      const observed = (Number(parsed[1]) % 12 + (parsed[4] === "PM" ? 12 : 0)) * 3600
+        + Number(parsed[2]) * 60 + Number(parsed[3]);
+      const now = (Math.floor(Date.now() / 1000) + 19800) % 86400;
+      return (now - observed + 86400) % 86400;
+    }
+
+    function renderTrace(state = traceState) {
+      traceState = state;
+      const byName = new Map((state.enterprise_trace || []).map((item) => [item.service, item]));
+      const clinicBusy = servicePhases.get("grounding") === "running" || servicePhases.get("firestore") === "running";
+      for (const badge of TRACE_PILLS) {
+        const phase = servicePhases.get(badge.key);
+        const waitingOnTools = badge.key === "vertex" && phase === "listening" && clinicBusy;
+        const running = !waitingOnTools && ["running", "preparing", "connecting", "listening", "speaking"].includes(phase);
+        const hit = byName.get(badge.service);
+        const fallback = badge.key === "firestore" && byName.get("In-memory desk");
+        const warn = phase === "failed" || phase === "memory" || (!phase && badge.key === "firestore" &&
+          (state.persistence === "memory" || (fallback && (!hit || traceAge(fallback.at) <= traceAge(hit.at)))));
+        const active = Boolean(hit && !warn);
+        const signature = active ? JSON.stringify(hit) : "";
+        badge.pill.classList.toggle("on", active);
+        badge.pill.classList.toggle("running", running);
+        badge.pill.classList.toggle("warn", Boolean(warn));
+        const label = (waitingOnTools ? "Waiting for clinic tools" : activityLabels[badge.key][phase]) || (warn ? "In-memory only" : active
+          ? (badge.key === "firestore" && hit.detail?.startsWith("loaded") ? "Board loaded" : badge.status) : "Standby");
+        if (badge.text.textContent !== label) badge.text.textContent = label;
+        badge.pill.title = phase ? label : hit?.detail || fallback?.detail || label;
+        if (signature !== badge.signature) {
+          if (signature) pulseTrace(badge.pill);
+          else badge.pill.classList.remove("fire");
+          badge.signature = signature;
+        }
+      }
+      renderFlow();
+    }
+
+    function renderFlow() {
+      const logs = traceState.tool_logs || [];
+      const cite = logs.find((item) => (item.citation_ids && item.citation_ids.length) || (item.citations && item.citations.length));
+      const citeIds = cite?.citation_ids || (cite?.citations || []).map((title) => SOP_REFERENCE_IDS.get(title) || title);
+      const groundingLive = servicePhases.get("grounding") === "running";
+      const modelEl = document.getElementById("flow-model");
+      if (modelEl.textContent !== liveModel) modelEl.textContent = liveModel;
+      const sop = document.getElementById("latest-sop");
+      const sopLabel = groundingLive ? "Checking SOP…" : (lastCitation || citeIds[0] || "No SOP check yet");
+      if (sop.textContent !== sopLabel) sop.textContent = sopLabel;
+      sop.classList.toggle("running", groundingLive);
+    }
+
+    let receivedCard = null;
+    function paintReceivedCard() {
+      const card = document.getElementById("wa-overlay");
+      const wa = receivedCard;
+      const show = Boolean(wa) && !document.body.classList.contains("in-call");
+      document.querySelector(".caller").classList.toggle("has-card", show);
+      if (!show) {
+        card.hidden = true;
+        card.classList.remove("show");
+        return;
+      }
+      document.getElementById("wa-overlay-who").textContent = wa.patient_name || "Patient";
+      document.getElementById("wa-overlay-slot").textContent = [wa.time_slot, wa.token, wa.doctor].filter(Boolean).join(" · ");
+      document.getElementById("wa-overlay-title").textContent = wa.comfort_title || "Comfort";
+      document.getElementById("wa-overlay-copy").textContent = wa.message_en || "";
+      document.getElementById("wa-overlay-time").textContent = wa.sent_at ? "Delivered " + wa.sent_at : "Delivered";
+      const arriving = card.hidden;
+      if (arriving) {
+        card.hidden = false;
+        card.classList.remove("show");
+      }
+      placeReceivedCard();
+      if (arriving) {
+        void card.offsetWidth;
+        card.classList.add("show");
+      }
+    }
+    function placeReceivedCard() {
+      const card = document.getElementById("wa-overlay");
+      const caller = document.querySelector(".caller");
+      const art = document.querySelector(".caller-art");
+      if (card.hidden) {
+        card.style.top = "";
+        card.style.bottom = "";
+        caller.style.removeProperty("--card-clearance");
+        return;
+      }
+      const gap = 56;
+      const top = Math.max(8, art.offsetTop - card.offsetHeight - gap);
+      card.style.top = top + "px";
+      card.style.bottom = "auto";
+      caller.style.setProperty("--card-clearance", (caller.clientHeight - top + 12) + "px");
+    }
+    window.addEventListener("resize", placeReceivedCard);
+
+    let boardReady = false;
+    function markLive(article, signature) {
+      const previous = article.dataset.sig || "";
+      if (boardReady && signature && signature !== previous) article.classList.add("live-update");
+      if (!signature) article.classList.remove("live-update");
+      article.dataset.sig = signature;
+    }
+
+    function renderState(state) {
+      const clock = state.clock || {};
+      const doctor = state.doctor || "Dr. Arvind Sharma";
+      const schedule = state.slots || [];
+      const freshSlot = schedule.find((slot) => slot.booked && !slot.prebooked);
+      const nextOpen = schedule.find((slot) => !slot.booked);
+      deskTime.textContent = clock.local_time || "—";
+      document.getElementById("setup-opening").textContent = "Desk opens " + (clock.opening_time || "08:30 AM");
+      document.getElementById("board-label").textContent = clock.board_label || "Morning book";
+      document.getElementById("brief-heading").textContent =
+        (clock.opening_time || "Morning") + " shift brief";
+      const pill = document.getElementById("night-pill");
+      pill.textContent = clock.night_mode ? "Physical desk closed" : "Physical desk open";
+      renderTrace(state);
+      const clipboard = document.getElementById("clipboard");
+      const banner = document.getElementById("emergency");
+      const alert = state.emergency_alert;
+      const alertSignature = alert?.active ? JSON.stringify(alert) : "";
+      if (alert && alert.active) {
+        clipboard.classList.add("alarm-on");
+        banner.classList.add("show");
+      } else {
+        clipboard.classList.remove("alarm-on");
+        banner.classList.remove("show");
+      }
+      if (alertSignature && banner.dataset.sig !== alertSignature) {
+        banner.replaceChildren();
+        const badge = document.createElement("span");
+        badge.className = "live-badge";
+        badge.textContent = "LIVE UPDATE";
+        const kicker = document.createElement("p");
+        kicker.className = "kicker";
+        kicker.textContent = "Emergency red-flag alert";
+        const title = document.createElement("h3");
+        title.textContent = "Do not book. Direct caller to a 24×7 ER now.";
+        const who = document.createElement("p");
+        who.className = "alert-patient";
+        who.textContent = (alert.patient_name || "Caller") + " · " + (alert.red_flag_symptom || "red-flag symptom");
+        const hospitals = (alert.hospitals && alert.hospitals.length)
+          ? alert.hospitals
+          : ["Apollo Hospital, HSR Layout", "Narayana Hospital, HSR Layout"];
+        const list = document.createElement("ul");
+        list.className = "hospitals";
+        hospitals.forEach((name) => {
+          const item = document.createElement("li");
+          item.textContent = name + " · 24×7 ER";
+          list.appendChild(item);
+        });
+        const row = document.createElement("div");
+        row.className = "banner-top";
+        const copy = document.createElement("div");
+        copy.append(kicker, title);
+        row.append(copy, badge);
+        banner.append(row, who, list);
+      } else if (!alertSignature && banner.dataset.sig) {
+        banner.replaceChildren();
+      }
+      markLive(banner, alertSignature);
+
+      const slots = document.getElementById("slots");
+      slots.replaceChildren();
+      schedule.forEach((slot) => {
+        const cell = document.createElement("div");
+        cell.className = "slot" + (slot.booked ? " booked" : "") + (slot.booked && !slot.prebooked ? " fresh" : "");
+        if (slot === nextOpen) cell.classList.add("next");
+        const time = document.createElement("span");
+        time.className = "slot-time";
+        time.textContent = slot.time;
+        cell.appendChild(time);
+        const meta = document.createElement("em");
+        meta.className = "slot-meta";
+        if (slot.booked) {
+          if (slot.patient_name) {
+            const name = document.createElement("strong");
+            name.textContent = slot.patient_name;
+            cell.appendChild(name);
+          }
+          meta.textContent = [slot.prebooked ? "Held" : "Booked", slot.token].filter(Boolean).join(" · ");
+        } else {
+          meta.textContent = slot === nextOpen ? "Next available" : "Available";
+        }
+        cell.appendChild(meta);
+        if (slot.booked && !slot.prebooked && slot.symptoms) {
+          const symptom = document.createElement("span");
+          symptom.className = "slot-symptom";
+          symptom.textContent = slot.symptoms;
+          cell.appendChild(symptom);
+        }
+        slots.appendChild(cell);
+      });
+
+      const logs = document.getElementById("tool-logs");
+      logs.replaceChildren();
+      const items = state.tool_logs || [];
+      document.getElementById("tool-count").textContent = items.length + (items.length === 1 ? " call" : " calls");
+      if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "Bookings, handoffs, and exact SOP references appear here as the desk works.";
+        logs.appendChild(empty);
+      }
+      items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "log-row";
+        const top = document.createElement("div");
+        top.className = "log-top";
+        const name = document.createElement("b");
+        name.textContent = item.tool;
+        if (!item.ok) name.className = "log-warning";
+        const at = document.createElement("time");
+        at.textContent = item.at || "";
+        top.append(name, at);
+        const detail = document.createElement("p");
+        detail.className = "log-detail";
+        detail.textContent = item.detail || item.status || "";
+        row.append(top, detail);
+        if (item.citations && item.citations.length) {
+          const citations = document.createElement("div");
+          citations.className = "citations";
+          for (const [index, title] of item.citations.entries()) {
+            const cite = document.createElement("span");
+            cite.className = "citation";
+            cite.textContent = item.citation_ids?.[index] || SOP_REFERENCE_IDS.get(title) || title;
+            cite.title = title;
+            citations.appendChild(cite);
+          }
+          row.appendChild(citations);
+        }
+        logs.appendChild(row);
+      });
+
+      fillCard(document.getElementById("patient-card"), "Doctor-approved comfort advice will appear here after a morning booking.", state.whatsapp_patient && ((card) => {
+        const wa = state.whatsapp_patient;
+        addLine(card, "To", [wa.patient_name, wa.time_slot, wa.token].filter(Boolean).join(" · "));
+        const title = document.createElement("p");
+        title.className = "care-title";
+        title.textContent = wa.comfort_title || "Comfort";
+        const hi = document.createElement("p");
+        hi.className = "care-copy";
+        hi.textContent = wa.message_hi || "";
+        const en = document.createElement("p");
+        en.className = "care-copy";
+        en.textContent = wa.message_en || "";
+        card.append(title, en, hi);
+        addLine(card, "Visit", [wa.when_phrase, wa.reason].filter(Boolean).join(" · "));
+      }));
+
+      fillCard(document.getElementById("doctor-card"), "Patient, symptoms, and duration will appear here for Dr. Sharma after intake.", state.whatsapp_doctor && ((card) => {
+        const doc = state.whatsapp_doctor;
+        addLine(card, "Patient", doc.patient_name);
+        addLine(card, "Slot", [doc.time_slot, doc.token].filter(Boolean).join(" · "));
+        addLine(card, "Symptoms", doc.symptoms);
+        addLine(card, "Duration", doc.duration);
+        addLine(card, "Urgency", doc.urgency);
+        const heard = document.createElement("p");
+        heard.className = "care-copy";
+        heard.textContent = doc.heard || "";
+        card.appendChild(heard);
+      }));
+      const wa = state.whatsapp_patient;
+      const brief = state.whatsapp_doctor;
+      receivedCard = wa && wa.status === "sent" ? wa : null;
+      paintReceivedCard();
+      markLive(
+        document.getElementById("wa-card"),
+        wa ? [wa.patient_name, wa.time_slot, wa.sent_at, wa.comfort_category].join("|") : "",
+      );
+      markLive(
+        document.getElementById("brief-card"),
+        brief ? [brief.patient_name, brief.time_slot, brief.sent_at, brief.symptoms].join("|") : "",
+      );
+      const nightCall = document.getElementById("night-call");
+      const dayCall = document.getElementById("day-call");
+      const nightOn = clock.mode !== "day";
+      document.getElementById("demo-mode").textContent = nightOn ? "Night call" : "Day call";
+      nightCall.setAttribute("aria-pressed", nightOn ? "true" : "false");
+      dayCall.setAttribute("aria-pressed", nightOn ? "false" : "true");
+      if (Array.isArray(state.comfort_cards) && state.comfort_cards.length) comfortCards = state.comfort_cards;
+      const phrase = clock.when_phrase;
+      const day = phrase === "kal subah" ? "Tomorrow morning" : phrase === "aaj" ? "Today" : "This morning";
+      const appointment = document.getElementById("appointment");
+      const heading = document.getElementById("appointment-heading");
+      const when = document.getElementById("appointment-when");
+      const who = document.getElementById("appointment-who");
+      const badge = document.getElementById("appointment-badge");
+      appointment.dataset.state = freshSlot ? "confirmed" : nextOpen ? "open" : "full";
+      heading.textContent = freshSlot ? "Morning appointment" : nextOpen ? "Next available slot" : "Morning appointments";
+      when.textContent = freshSlot?.time || nextOpen?.time || "Fully booked";
+      who.textContent = [day, freshSlot?.patient_name, doctor].filter(Boolean).join(" · ");
+      badge.hidden = !freshSlot;
+      boardReady = true;
+    }
+
+    let lastState = "";
+    let revision = 0;
+    let requestSequence = 0;
+    let renderedSequence = 0;
+    async function refresh() {
+      const seen = revision;
+      const request = ++requestSequence;
+      const response = await fetch("/api/state", { cache: "no-store" });
+      if (!response.ok || seen !== revision) return;
+      const data = await response.json();
+      if (seen !== revision || request < renderedSequence) return;
+      renderedSequence = request;
+      const key = JSON.stringify(data);
+      if (key === lastState) return;
+      lastState = key;
+      renderState(data);
+    }
+
+    async function postJson(url, body) {
+      const seen = ++revision;
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : "{}",
+      });
+      if (!response.ok || seen !== revision) return;
+      const data = await response.json();
+      revision += 1;
+      lastState = JSON.stringify(data);
+      if (url === "/api/reset") {
+        for (const service of ["grounding", "firestore"]) {
+          if (servicePhases.get(service) !== "running") servicePhases.delete(service);
+        }
+        servicePhases.delete("firestore-sig");
+        clearFlowMemory();
+      }
+      renderState(data);
+    }
+
+    [6, 12, 21, 33, 17, 26, 42, 30, 48, 21, 36, 27, 44, 26, 14, 23, 12, 6].forEach((height, index) => {
+      const bar = document.createElement("span");
+      bar.style.setProperty("--bar", Math.round(height * .53) + "px");
+      bar.style.setProperty("--delay", -(index * 0.13) + "s");
+      rings.appendChild(bar);
+    });
+    renderTrace({});
+    callBtn.addEventListener("click", startCall);
+    endBtn.addEventListener("click", endCall);
+    document.getElementById("checks-toggle").addEventListener("click", () => {
+      const panel = document.getElementById("clinic-checks");
+      const open = panel.hidden;
+      panel.hidden = !open;
+      const button = document.getElementById("checks-toggle");
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+      button.textContent = open ? "Hide clinic checks" : "Clinic checks";
+    });
+    const demoClock = document.getElementById("demo-clock");
+    const demoClockTrigger = demoClock.querySelector("summary");
+    function closeDemoClock() {
+      demoClock.open = false;
+      demoClockTrigger.focus();
+    }
+    demoClock.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && demoClock.open) {
+        event.preventDefault();
+        closeDemoClock();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (demoClock.open && !demoClock.contains(event.target)) demoClock.open = false;
+    });
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      closeDemoClock();
+      postJson("/api/reset");
+    });
+    for (const [id, mode] of [["night-call", "demo"], ["day-call", "day"]]) {
+      document.getElementById(id).addEventListener("click", () => {
+        closeDemoClock();
+        postJson("/api/clock", { mode });
+      });
+    }
+    document.getElementById("comfort-select").addEventListener("change", (event) => {
+      const preview = document.getElementById("comfort-preview");
+      const card = comfortCards.find((item) => item.id === event.target.value);
+      if (!card) {
+        preview.hidden = true;
+        return;
+      }
+      document.getElementById("comfort-title").textContent = card.title;
+      document.getElementById("comfort-copy").textContent = card.en;
+      document.getElementById("comfort-hi").textContent = card.hi || "";
+      preview.hidden = false;
+    });
+    fetch("/api/health")
+      .then((response) => response.json())
+      .then((health) => {
+        if (health.auth !== "vertex" && !health.key_configured) {
+          const banner = document.getElementById("key-banner");
+          banner.classList.remove("hidden");
+          banner.textContent = "Vertex AI auth is not configured. The board and reset still work.";
+        }
+      })
+      .catch(() => {});
+    refresh();
+    setInterval(refresh, 1500);
+  </script>
+</body>
+</html>
