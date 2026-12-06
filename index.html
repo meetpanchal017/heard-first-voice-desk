@@ -223,7 +223,11 @@
     }
     .demo-clock-panel button:hover { background: #f8f9fc; }
     .demo-clock-panel button[aria-pressed="true"] { background: #f5f2ff; color: #52438e; font-weight: 700; }
-    .demo-clock-panel #reset-btn { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 6px 6px; }
+    .reset-demo {
+      min-height: 27px; padding: 3px 9px; border: 1px solid #d9d6f5; border-radius: 8px;
+      background: #f5f2ff; color: #52438e; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .reset-demo:hover { background: #ece8ff; border-color: #c9c3ef; }
     .setup-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .meta-control {
       display: grid; grid-template-rows: auto auto 1fr; gap: 3px; min-width: 0;
@@ -512,9 +516,9 @@
               <div class="demo-clock-panel" role="group" aria-label="Demo controls">
                 <button id="night-call" type="button" aria-pressed="true">Night call</button>
                 <button id="day-call" type="button" aria-pressed="false">Day call</button>
-                <button id="reset-btn" type="button">Reset demo</button>
               </div>
             </details>
+            <button id="reset-btn" class="reset-demo" type="button">Reset demo</button>
             <p class="answering" id="call-status" role="status"></p>
           </div>
         </div>
@@ -1763,7 +1767,7 @@ let processor = null;
       if (demoClock.open && !demoClock.contains(event.target)) demoClock.open = false;
     });
     document.getElementById("reset-btn").addEventListener("click", () => {
-      closeDemoClock();
+      demoClock.open = false;
       postJson("/api/reset");
     });
     for (const [id, mode] of [["night-call", "demo"], ["day-call", "day"]]) {
