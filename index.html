@@ -19,6 +19,7 @@
       --rose: #e5484d;
       --card: #ffffff;
       --shadow: 0 10px 30px rgba(28, 36, 51, .06);
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3' fill='none' stroke='%23475467' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     }
     *, *::before, *::after { box-sizing: border-box; }
     [hidden], .hidden { display: none !important; }
@@ -99,7 +100,6 @@
       bottom: calc(min(340px, 52%) + 72px);
       pointer-events: none;
     }
-    .caller.has-card .transcript { bottom: var(--card-clearance, calc(min(340px, 52%) + 300px)); }
     .wa-overlay[hidden] { display: none; }
     body.in-call .wa-overlay { display: none; }
     .wa-overlay.show { animation: wa-arrive .45s cubic-bezier(.2, .8, .2, 1) both; }
@@ -129,6 +129,7 @@
       overflow: auto; display: flex; flex-direction: column; gap: 8px;
       padding: 4px 2px 12px;
     }
+    body:not(.in-call) :is(#transcript-heading, .transcript) { display: none; }
     .transcript::before { content: ""; flex: 1 1 auto; min-height: 0; }
     .transcript-empty, .bubble {
       margin: 0; border-radius: 16px; padding: 8px 12px; font-size: 13px;
@@ -204,13 +205,13 @@
       color: #475467; font-size: 12px; font-weight: 650; white-space: nowrap;
     }
     .demo-clock summary::-webkit-details-marker { display: none; }
-    .demo-clock summary::after {
-      content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
-      transform: translateY(-2px) rotate(45deg);
+    .demo-clock summary::after, .checks-toggle::after {
+      content: ""; flex: none; width: 12px; height: 12px;
+      background: currentColor; mask: var(--chevron) center / contain no-repeat;
     }
     .demo-clock[open] { z-index: 6; }
     .demo-clock[open] summary { background: #f5f2ff; border-color: #d7cdf8; }
-    .demo-clock[open] summary::after { transform: translateY(2px) rotate(225deg); }
+    .demo-clock[open] summary::after, .checks-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
     #desk-time { font-variant-numeric: tabular-nums; }
     .demo-clock-panel {
       position: absolute; top: calc(100% + 5px); right: 0; width: 166px; padding: 5px;
@@ -236,30 +237,39 @@
       width: 100%; min-width: 0; min-height: 30px; border-radius: 8px;
       padding: 4px 8px; font-weight: 650; font-size: 13px;
     }
-    .meta-control select { border: 1px solid #e6e8f0; background: #f8f9fc; cursor: pointer; }
+    .meta-control select {
+      appearance: none; padding-right: 28px; border: 1px solid #e6e8f0;
+      background: #f8f9fc var(--chevron) right 8px center / 12px no-repeat; cursor: pointer;
+    }
     .meta-control small { color: var(--muted); font-size: 12px; line-height: 1.3; }
     .setup-hours { display: flex; align-items: center; padding-inline: 0; }
     #comfort-preview {
-      position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: min(340px, 46%);
+      position: absolute; z-index: 5; top: calc(100% + 6px); right: 14px; width: min(340px, 46%);
       max-height: 168px; overflow: auto; padding: 10px 14px; background: #fff;
     }
     #comfort-preview .eyebrow { color: var(--violet); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
     .care-copy { color: #344054; margin-top: 4px; }
-    .banner { display: none; padding: 12px 14px; background: #fff5f6; border-color: #f3c2c8; color: #8d2432; }
-    .banner.show { display: block; }
-    .banner h3 { font-size: 16px; }
+    .banner {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 8px 18px;
+      align-items: start; padding: 10px 14px 10px 12px;
+      background: #fff5f6; border-color: #efc0c6; border-left: 3px solid #c3384a; color: #822332;
+      overflow-wrap: anywhere;
+    }
+    .banner h3 { font-size: 16px; line-height: 1.25; }
     .kicker, .eyebrow { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; }
-    .banner .kicker { color: var(--rose); }
-    .hospitals { margin: 6px 0 0; padding-left: 18px; }
-    .banner-top { display: flex; justify-content: space-between; gap: 8px; }
+    .banner .kicker { margin-bottom: 3px; color: #9c2c3e; }
+    .alert-patient { margin-top: 3px; font-size: 13px; }
+    .emergency-destinations { border-left: 1px solid #efc0c6; padding-left: 16px; }
+    .emergency-destinations h4 { margin: 0 0 3px; font-size: 13px; }
+    .hospitals { margin: 0; padding-left: 16px; font-size: 13px; }
     .live-badge {
       display: none; border-radius: 999px; background: #eef2ff; color: #3d4ea8;
       font-size: 10px; letter-spacing: .06em; padding: 3px 7px; font-weight: 700;
     }
     .live-update { box-shadow: 0 0 0 2px #9aabff, var(--shadow); }
-    .live-update > .section-heading .live-badge, .banner.show .live-badge { display: inline-flex; }
+    .live-update > .section-heading .live-badge { display: inline-flex; }
     .appointment {
-      justify-content: flex-start; flex-wrap: wrap; gap: 5px 16px; padding: 8px 13px;
+      justify-content: space-between; flex-wrap: wrap; gap: 5px 16px; padding: 8px 14px 8px 12px;
       border-left: 3px solid #a69bef; background: linear-gradient(90deg, #f8f6ff, #fff 62%);
     }
     .appointment[data-state="confirmed"] { border-left-color: #75c697; background: linear-gradient(90deg, #f1fbf5, #fff 62%); }
@@ -349,13 +359,14 @@
     }
     .tape li:first-child { color: #3d3488; }
     .tape-empty { color: var(--muted) !important; font-family: "DM Sans", system-ui, sans-serif !important; }
-    .slots-card, .handoff { padding: 10px 12px; }
+    .slots-card, .handoff { padding: 10px 14px; }
     .section-heading { margin-bottom: 6px; }
     .section-heading h3 { font-size: 14px; }
     .tiny, #night-pill, #tool-count { color: var(--muted); font-size: 12px; }
     .slots-heading { flex-wrap: wrap; gap: 4px 12px; }
     .slots-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
     #night-pill { font-size: 12px; }
+    #night-pill.paused { color: #822332; font-weight: 700; }
     #slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
     .slot {
       background: #f8f9fc; border: 1px solid #edf0f5; border-radius: 9px; padding: 6px 8px; min-width: 0;
@@ -374,9 +385,7 @@
       border: 1px solid #e7e9f2; background: #fff; color: #475467; border-radius: 8px;
       font-size: 12px; font-weight: 600; padding: 3px 8px;
     }
-    .checks-toggle::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
     .checks-toggle[aria-expanded="true"] { background: #eceefe; color: #3d3488; border-color: #d9d6f5; }
-    .checks-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
     .clinic-checks { margin-top: 8px; }
     .clinic-checks[hidden] { display: none; }
     .sop-line { margin: 0 0 8px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
@@ -389,13 +398,13 @@
     .log-warning { color: var(--rose); }
     .citation { display: inline-block; margin: 2px 4px 0 0; background: #f4f3ff; color: #4c4588; border-radius: 999px; padding: 1px 6px; font-size: 11px; }
     .empty-state { color: var(--muted); font-size: 12px; }
-    .handoff-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .card-body { max-height: 60px; overflow: auto; }
+    .handoff-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .handoff { overflow-wrap: anywhere; }
     .card-line { font-size: 12px; margin-top: 3px; }
     .care-title { font-weight: 700; margin-top: 4px; }
     @media (max-height: 860px) {
       .transcript { bottom: calc(min(280px, 46%) + 20px); }
-      .card-body, #tool-logs { max-height: 56px; }
+      #tool-logs { max-height: 56px; }
       .appointment strong { font-size: 19px; }
     }
     @media (max-width: 1100px) {
@@ -406,10 +415,12 @@
       .transcript { bottom: 418px; }
       .wa-overlay { bottom: 470px; }
       .clinic-bg { width: min(100%, 760px); top: max(-80px, calc(86px - 18.75vw)); right: -40px; }
-      .handoff-row { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 660px) {
       #slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .handoff-row { grid-template-columns: minmax(0, 1fr); }
+      .banner { grid-template-columns: minmax(0, 1fr); }
+      .emergency-destinations { border-left: 0; border-top: 1px solid #efc0c6; padding: 7px 0 0; }
     }
     @media (max-width: 520px) {
       .topbar { padding-inline: 14px; }
@@ -417,8 +428,12 @@
       .setup-fields { grid-template-columns: minmax(0, 1fr); gap: 7px; }
       .meta-control { padding-inline: 0; }
       .meta-control + .meta-control { border-left: 0; border-top: 1px solid #eef0f5; padding-top: 7px; }
-      #comfort-preview { width: 100%; }
+      #comfort-preview { width: calc(100% - 28px); }
       #slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (forced-colors: active) {
+      .meta-control select { appearance: auto; background-image: none; }
+      .demo-clock summary::after, .checks-toggle::after { forced-color-adjust: none; background-color: ButtonText; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -540,7 +555,7 @@
         </article>
       </section>
 
-      <div id="emergency" class="banner" role="alert" aria-live="assertive"></div>
+      <div id="emergency" class="banner" role="alert" hidden></div>
 
       <article id="appointment" class="card appointment" aria-labelledby="appointment-heading" data-state="open">
         <div class="appointment-copy">
@@ -623,7 +638,7 @@
             <h3 id="whatsapp-heading">Patient WhatsApp</h3>
             <span class="live-badge">LIVE UPDATE</span>
           </div>
-          <div id="patient-card" class="card-body" role="region" aria-labelledby="whatsapp-heading" tabindex="0"></div>
+          <div id="patient-card" role="region" aria-labelledby="whatsapp-heading"></div>
         </article>
         <article id="brief-card" class="card handoff">
           <div class="section-heading">
@@ -632,7 +647,7 @@
             </div>
             <span class="live-badge">LIVE UPDATE</span>
           </div>
-          <div id="doctor-card" class="card-body" role="region" aria-labelledby="brief-heading" tabindex="0"></div>
+          <div id="doctor-card" role="region" aria-labelledby="brief-heading"></div>
         </article>
       </div>
     </section>
@@ -1445,7 +1460,6 @@ let processor = null;
       const card = document.getElementById("wa-overlay");
       const wa = receivedCard;
       const show = Boolean(wa) && !document.body.classList.contains("in-call");
-      document.querySelector(".caller").classList.toggle("has-card", show);
       if (!show) {
         card.hidden = true;
         card.classList.remove("show");
@@ -1469,19 +1483,16 @@ let processor = null;
     }
     function placeReceivedCard() {
       const card = document.getElementById("wa-overlay");
-      const caller = document.querySelector(".caller");
       const art = document.querySelector(".caller-art");
       if (card.hidden) {
         card.style.top = "";
         card.style.bottom = "";
-        caller.style.removeProperty("--card-clearance");
         return;
       }
       const gap = 56;
       const top = Math.max(8, art.offsetTop - card.offsetHeight - gap);
       card.style.top = top + "px";
       card.style.bottom = "auto";
-      caller.style.setProperty("--card-clearance", (caller.clientHeight - top + 12) + "px");
     }
     window.addEventListener("resize", placeReceivedCard);
 
@@ -1496,6 +1507,8 @@ let processor = null;
     function renderState(state) {
       const clock = state.clock || {};
       const doctor = state.doctor || "Dr. Arvind Sharma";
+      const alert = state.emergency_alert;
+      const emergencyActive = Boolean(alert?.active);
       const schedule = state.slots || [];
       const freshSlot = schedule.find((slot) => slot.booked && !slot.prebooked);
       const nextOpen = schedule.find((slot) => !slot.booked);
@@ -1505,29 +1518,17 @@ let processor = null;
       document.getElementById("brief-heading").textContent =
         (clock.opening_time || "Morning") + " shift brief";
       const pill = document.getElementById("night-pill");
-      pill.textContent = clock.night_mode ? "Physical desk closed" : "Physical desk open";
+      pill.textContent = emergencyActive ? "Routine booking paused" : clock.night_mode ? "Physical desk closed" : "Physical desk open";
+      pill.classList.toggle("paused", emergencyActive);
       renderTrace(state);
-      const clipboard = document.getElementById("clipboard");
       const banner = document.getElementById("emergency");
-      const alert = state.emergency_alert;
-      const alertSignature = alert?.active ? JSON.stringify(alert) : "";
-      if (alert && alert.active) {
-        clipboard.classList.add("alarm-on");
-        banner.classList.add("show");
-      } else {
-        clipboard.classList.remove("alarm-on");
-        banner.classList.remove("show");
-      }
+      const alertSignature = emergencyActive ? JSON.stringify(alert) : "";
       if (alertSignature && banner.dataset.sig !== alertSignature) {
-        banner.replaceChildren();
-        const badge = document.createElement("span");
-        badge.className = "live-badge";
-        badge.textContent = "LIVE UPDATE";
         const kicker = document.createElement("p");
         kicker.className = "kicker";
-        kicker.textContent = "Emergency red-flag alert";
+        kicker.textContent = "Emergency red flag";
         const title = document.createElement("h3");
-        title.textContent = "Do not book. Direct caller to a 24×7 ER now.";
+        title.textContent = "Do not book. Direct caller to an ER now.";
         const who = document.createElement("p");
         who.className = "alert-patient";
         who.textContent = (alert.patient_name || "Caller") + " · " + (alert.red_flag_symptom || "red-flag symptom");
@@ -1538,26 +1539,29 @@ let processor = null;
         list.className = "hospitals";
         hospitals.forEach((name) => {
           const item = document.createElement("li");
-          item.textContent = name + " · 24×7 ER";
+          item.textContent = name;
           list.appendChild(item);
         });
-        const row = document.createElement("div");
-        row.className = "banner-top";
+        const destinations = document.createElement("div");
+        destinations.className = "emergency-destinations";
+        const destinationsHeading = document.createElement("h4");
+        destinationsHeading.textContent = "24×7 emergency departments";
+        destinations.append(destinationsHeading, list);
         const copy = document.createElement("div");
-        copy.append(kicker, title);
-        row.append(copy, badge);
-        banner.append(row, who, list);
+        copy.append(kicker, title, who);
+        banner.replaceChildren(copy, destinations);
       } else if (!alertSignature && banner.dataset.sig) {
         banner.replaceChildren();
       }
-      markLive(banner, alertSignature);
+      banner.dataset.sig = alertSignature;
+      banner.hidden = !emergencyActive;
 
       const slots = document.getElementById("slots");
       slots.replaceChildren();
       schedule.forEach((slot) => {
         const cell = document.createElement("div");
         cell.className = "slot" + (slot.booked ? " booked" : "") + (slot.booked && !slot.prebooked ? " fresh" : "");
-        if (slot === nextOpen) cell.classList.add("next");
+        if (!emergencyActive && slot === nextOpen) cell.classList.add("next");
         const time = document.createElement("span");
         time.className = "slot-time";
         time.textContent = slot.time;
@@ -1571,10 +1575,10 @@ let processor = null;
             cell.appendChild(name);
           }
           meta.textContent = [slot.prebooked ? "Held" : "Booked", slot.token].filter(Boolean).join(" · ");
-        } else {
+        } else if (!emergencyActive) {
           meta.textContent = slot === nextOpen ? "Next available" : "Available";
         }
-        cell.appendChild(meta);
+        if (meta.textContent) cell.appendChild(meta);
         if (slot.booked && !slot.prebooked && slot.symptoms) {
           const symptom = document.createElement("span");
           symptom.className = "slot-symptom";
@@ -1654,7 +1658,7 @@ let processor = null;
       }));
       const wa = state.whatsapp_patient;
       const brief = state.whatsapp_doctor;
-      receivedCard = wa && wa.status === "sent" ? wa : null;
+      receivedCard = !emergencyActive && wa?.status === "sent" ? wa : null;
       paintReceivedCard();
       markLive(
         document.getElementById("wa-card"),
@@ -1678,6 +1682,7 @@ let processor = null;
       const when = document.getElementById("appointment-when");
       const who = document.getElementById("appointment-who");
       const badge = document.getElementById("appointment-badge");
+      appointment.hidden = emergencyActive;
       appointment.dataset.state = freshSlot ? "confirmed" : nextOpen ? "open" : "full";
       heading.textContent = freshSlot ? "Morning appointment" : nextOpen ? "Next available slot" : "Morning appointments";
       when.textContent = freshSlot?.time || nextOpen?.time || "Fully booked";

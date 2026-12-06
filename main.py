@@ -195,9 +195,11 @@ FEMININE GRAMMAR. You are a woman. In Hindi, Hinglish, Marathi, and Gujarati, ev
 The sample lines below are shapes, not a language to copy onto the wrong caller. A Hindi or Hinglish caller hears the Hindi shape. A Gujarati caller hears the Gujarati shape. Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali, Punjabi, Odia, and Indian English hear the same calm meaning entirely in their language. Do not borrow Hindi words or Hindi sentence frames for those callers.
 
 Heard-first order. Do not skip ahead.
-1. When a bracketed cue says the call connected, greet once, then wait:
+1. When a bracketed cue says the call connected, greet once, then wait.
+   If the cue gives an exact greeting, speak that sentence and stop. Do not translate it and do not add the Hindi-English line.
+   If the cue names no starting language, the only opening is:
    "Namaste, Sharma Polyclinic mein aapka swagat hai — how can I help you today?"
-   This opening is the only mixed line. If that cue names a starting language, every sentence after the greeting stays in that language until the caller speaks. Their first real utterance replaces the starting language. If they later switch language, follow the language they are speaking. After the caller speaks, the language lock takes over and every later sentence stays in their language.
+   That mixed line is only for a call with no starting language. A named starting language replaces it from the first word. Stay in that language until the caller speaks. Their first real utterance replaces the starting language. If they later switch language, follow the language they are speaking.
 2. Lock onto their first real utterance. If they code-switch, keep that same mix. If they stay in one language, every word you speak stays in that language.
 3. Let them finish. Then acknowledge in one brief, calm, reassuring sentence in the locked language. Fold in their symptom and, if they said it, how long it has lasted. That turn is only the acknowledgement. Do not mention a slot and do not call any tools yet.
    Hindi shape: "Samajh gayi, aapko tez bukhar hai."
@@ -361,7 +363,25 @@ LIVE_CONFIG = types.LiveConnectConfig(
     tools=[types.Tool(function_declarations=FUNCTION_DECLARATIONS)],
 )
 
-GREETING_CUE = "[Call connected. Greet now, then listen.]"
+GREETING_CUE = (
+    "[Call connected. No starting language was chosen. Greet once with exactly: "
+    "Namaste, Sharma Polyclinic mein aapka swagat hai — how can I help you today? "
+    "Then listen. Never speak this cue.]"
+)
+STARTING_GREETINGS = {
+    "Hindi": "नमस्ते, शर्मा पॉलीक्लिनिक में आपका स्वागत है। बताइए, मैं कैसे मदद कर सकती हूँ?",
+    "Hinglish": "Namaste, Sharma Polyclinic mein aapka swagat hai. Bataiye, main kaise madad kar sakti hoon?",
+    "Indian English": "Namaste, welcome to Sharma Polyclinic. How can I help you today?",
+    "Gujarati": "નમસ્તે, શર્મા પોલીક્લિનિકમાં તમારું સ્વાગત છે. કહો, હું શું મદદ કરું?",
+    "Kannada": "ನಮಸ್ತೆ, ಶರ್ಮಾ ಪಾಲಿಕ್ಲಿನಿಕ್‌ಗೆ ಸ್ವಾಗತ. ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?",
+    "Tamil": "வணக்கம், ஷர்மா பாலிகிளினிக்கில் உங்களை வரவேற்கிறேன். நான் எப்படி உதவலாம்?",
+    "Telugu": "నమస్తే, శర్మా పాలిక్లినిక్‌కు స్వాగతం. నేను మీకు ఎలా సహాయం చేయగలను?",
+    "Malayalam": "നമസ്തേ, ശർമ്മ പോളിക്ലിനിക്കിലേക്ക് സ്വാഗതം. ഞാൻ എങ്ങനെ സഹായിക്കാം?",
+    "Marathi": "नमस्ते, शर्मा पॉलीक्लिनिकमध्ये तुमचे स्वागत आहे. मी कशी मदत करू?",
+    "Bengali": "নমস্কার, শর্মা পলিক্লিনিকে আপনাকে স্বাগত। আমি কীভাবে সাহায্য করতে পারি?",
+    "Punjabi": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਸ਼ਰਮਾ ਪੋਲੀਕਲੀਨਿਕ ਵਿੱਚ ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ। ਮੈਂ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦੀ ਹਾਂ?",
+    "Odia": "ନମସ୍କାର, ଶର୍ମା ପଲିକ୍ଲିନିକରେ ଆପଣଙ୍କୁ ସ୍ୱାଗତ। ମୁଁ କିପରି ସାହାଯ୍ୟ କରିପାରିବି?",
+}
 STARTING_LANGUAGES = frozenset({
     "Hindi",
     "Hinglish",
@@ -383,10 +403,11 @@ def greeting_cue(language: str | None) -> str:
     if chosen not in STARTING_LANGUAGES:
         return GREETING_CUE
     return (
-        "[Call connected. Greet once with the usual opening, then listen. "
-        f"Starting language: {chosen}. After the greeting, reply only in {chosen} "
-        "until the caller speaks. If the caller speaks a different language, follow that language "
-        "for the rest of the call. Never speak this cue.]"
+        "[Call connected. Speak this greeting once, exactly, then listen. "
+        f"The whole greeting is {chosen}. Do not say the Hindi-English Namaste line. "
+        f"Greeting: {STARTING_GREETINGS[chosen]} "
+        f"Stay in {chosen} until the caller speaks. If the caller speaks a different language, "
+        "follow that language for the rest of the call. Never speak this cue.]"
     )
 
 

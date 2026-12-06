@@ -77,7 +77,7 @@ She greets, waits, and acknowledges the symptom and how long it has lasted befor
 
 Six cards stay on the board. The one that is happening moves into the centre and stays long enough to read, about 2.8 seconds, even when the tools finish faster. When the call ends, the patient’s WhatsApp card appears beside her.
 
-A doctor can set the starting language. The first thing the caller actually says replaces it, and a later switch is followed. Night call and Day call only change the simulated clock. The clinic hours stay 08:30 AM opening and 09:00–11:30 AM slots.
+A doctor can set the starting language. The greeting itself is in that language. The first thing the caller actually says replaces it, and a later switch is followed. Night call and Day call only change the simulated clock. The clinic hours stay 08:30 AM opening and 09:00–11:30 AM slots.
 
 ## Sharing the build
 
