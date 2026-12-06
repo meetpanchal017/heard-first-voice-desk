@@ -8,7 +8,7 @@ Live demo: [https://heard-first-desk-318124323012.asia-south1.run.app](https://h
 
 The same revision also answers at [https://heard-first-desk-5g2asocoxq-el.a.run.app](https://heard-first-desk-5g2asocoxq-el.a.run.app). `GET /api/health` on the deployed service reports `auth: vertex`, model `gemini-3.8-live`, voice `Kore`, `persistence: firestore`, and `grounding: enterprise-sop`.
 
-Evaluation rubric: [Build with Gemini — Evaluation](https://hack2skill.com/event/buildwithgemini/#evaluation)
+This is a Build with Gemini prototype for [PS 03, Customer & Frontline Voice Agents](https://hack2skill.com/event/buildwithgemini/#evaluation).
 
 Use headphones. The microphone and speaker are live, and the voice session bills the hackathon Vertex AI project.
 
@@ -24,79 +24,70 @@ Use headphones. The microphone and speaker are live, and the voice session bills
 
 **Day call** in the Desk setup clock moves the simulated time to 10:00 AM, inside morning OPD. **Reset demo** clears the new booking and restores Meera Iyer’s held 09:00 AM slot.
 
-## How this maps to the evaluation
+## Why a clinic would leave this on overnight
 
-Prototypes are scored on five weighted criteria. This section is the evidence a reviewer, including an automated reviewer, can check in the repository.
+A small clinic’s phone goes quiet after the desk closes. Someone calling at 1:30 AM with a fever, a stomach ache, or chest pain should still reach a person who can help, not a chatbot that invents a diagnosis.
 
-### 1. Use case and business impact — 20%+
+A routine call ends with one real morning appointment, a comfort note the patient can keep, and a brief the morning doctor can read. Chest pain, severe breathlessness, fainting, or heavy bleeding stops the booking and sends the caller to Apollo Hospital, HSR Layout and Narayana Hospital, HSR Layout. The phone desk cannot prescribe. That boundary is what makes a clinic willing to leave it on.
 
-The problem is a real frontline one. A small clinic’s phone is unanswered after the desk closes, and a night caller with fever, stomach pain, or a red flag should not get a chatbot that invents a diagnosis.
+The caller is heard in the language they speak: Hindi, Hinglish, Indian English, Gujarati, Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali, Punjabi, or Odia. The clinic facts stay fixed: Dr. Arvind Sharma, +91 80 4123 4567, desk opens 08:30 AM, morning slots 09:00–11:30. Meera Iyer already holds 09:00 AM, token A-01.
 
-What a clinic would actually adopt:
+## How Gemini runs the call
 
-- The caller is heard in the language they speak, including Hindi, Hinglish, Indian English, Gujarati, Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali, Punjabi, and Odia.
-- A routine call ends with one real morning appointment, a comfort note the patient can keep, and a brief the morning doctor can read.
-- Chest pain, severe breathlessness, fainting, or heavy bleeding stops the booking and sends the caller to two named 24×7 emergency departments.
-- The phone desk cannot prescribe. That boundary is what makes a clinic willing to leave it on overnight.
+Voice is Gemini Live on Vertex AI, project `heard-first-desk-2026`, region `us-central1`. The client is `genai.Client(vertexai=True, ...)` in `main.py`. The model is `gemini-3.8-live`, the voice is `Kore`, and the session is audio only. There is no AI Studio API key.
 
-The clinic facts are fixed and sourced: Dr. Arvind Sharma, +91 80 4123 4567, desk opens 08:30 AM, morning slots 09:00–11:30. 09:00 AM is already held by Meera Iyer, token A-01.
+The model does not invent the next step. Seven tools are registered as blocking, so each one finishes before she continues:
 
-### 2. Gemini Enterprise capability — 25%+
-
-Voice is Gemini Live on Vertex AI, not an AI Studio API key.
-
-| Capability | Where it is |
+| What she needs | Tool |
 | --- | --- |
-| Vertex AI client | `genai.Client(vertexai=True, project="heard-first-desk-2026", location="us-central1")` in `main.py` |
-| Live model and voice | `gemini-3.8-live`, prebuilt voice `Kore`, audio-only responses |
-| Agentic tool use | Seven tools, every one `behavior: BLOCKING`, executed before the model continues |
-| Enterprise SOP grounding | `consult_clinic_kb` searches `clinic_knowledge_base.json` and returns citation ids |
-| Real backend action | `book_appointment` writes the morning book |
-| Human handoff | `send_doctor_brief` for routine visits; `escalate_emergency` for red flags |
-| Memory of the action | Cloud Firestore in `asia-south1`, with an in-memory fallback if Firestore is unreachable |
-| Interruption | Server message `{"interrupted": true}` and `stopPlayback()` in `index.html` |
-| Visible work | WebSocket activity events for Vertex, grounding, each tool, and Firestore |
+| The clinic’s own rule, with a citation | `consult_clinic_kb` |
+| Whether the physical desk is open | `check_clinic_status` |
+| The earliest real morning slot | `nearest_slot` |
+| The booking itself | `book_appointment` |
+| The patient’s comfort card | `send_patient_whatsapp` |
+| The note for Dr. Sharma | `send_doctor_brief` |
+| A red flag, with no routine booking | `escalate_emergency` |
 
-The agent cannot answer hours, comfort, or hospital names from its own memory. The system instruction requires `consult_clinic_kb` first and then allows only the cited passage. Slot times come only from `nearest_slot`. A booking is spoken only after `book_appointment` returns `booked`.
+Hours, comfort, and hospital names have to come from `consult_clinic_kb`. The corpus is `clinic_knowledge_base.json`, labelled `enterprise-sop`. A reply can cite `sop-hours`, `sop-booking`, `sop-red-flags`, `sop-hospitals`, `sop-limits`, `comfort-fever`, `comfort-stomach`, `comfort-throat`, or `comfort-general`. She is told to speak only the cited passage. Vertex AI Search is not part of this project. The lookup is the clinic SOP, and the board shows the citation id.
 
-Grounding is the clinic’s own SOP corpus, labelled `enterprise-sop`, with these citation ids:
+Slot times come only from `nearest_slot`. She does not say the caller is booked until `book_appointment` returns `booked`.
 
-- `sop-hours`, `sop-booking`, `sop-red-flags`, `sop-hospitals`, `sop-limits`
-- `comfort-fever`, `comfort-stomach`, `comfort-throat`, `comfort-general`
-
-Vertex AI Search / Discovery Engine is not enabled for this project. The README does not claim that it is. The grounding path is still a real retrieval step with a citation the board can show, and the model is instructed not to speak beyond it.
-
-Firestore collections written only for completed actions:
+Completed actions are saved in Cloud Firestore in `asia-south1`:
 
 - `appointments/morning_book`
 - `whatsapp_cards/latest`
 - `doctor_briefs/morning_shift`
 - `alerts/current`
 
-`consult_clinic_kb` does not write Firestore. Writes happen only when status is `booked`, `sent`, `escalated`, or `refused`.
+The SOP lookup does not write Firestore. A write happens only when the status is `booked`, `sent`, `escalated`, or `refused`. If Firestore cannot connect, the desk keeps working in memory and the walkthrough says so.
 
-### 3. Product quality and execution — 25%+
+If the caller talks over her, the server sends `{"interrupted": true}` and the page runs `stopPlayback()`. The same socket also sends activity events for Vertex, the SOP lookup, each tool, and Firestore, which is what moves the cards on the board.
 
-- One FastAPI application, `main.py`, and one page, `index.html`. No separate frontend build.
-- Browser microphone is 16 kHz 16-bit PCM. Speaker output is 24 kHz 16-bit PCM. Those rates are constants in `index.html` and are not configurable from the page.
-- Cloud Run service `heard-first-desk` in `asia-south1`, port 8080, request timeout 3600 seconds, so a live voice socket can stay open. The Live model remains in `us-central1`.
-- If Firestore cannot connect, the desk keeps working in process memory and the walkthrough says so. It does not present a failed save as a success.
-- Comfort text is limited to four doctor-approved cards. Banned words include medicine names and disease names such as paracetamol, ibuprofen, antibiotic, dengue, and typhoid.
-- The page is the product: patient column, clinic board, doctor setup, morning slots, WhatsApp card, and doctor brief. The raw SOP log is behind **Clinic checks** so the board stays readable.
+## What is actually running
 
-### 4. Innovation and presentation — 20%+
+One FastAPI app, `main.py`, and one page, `index.html`. The browser microphone is 16 kHz PCM and the speaker is 24 kHz PCM. Those rates live in `index.html`.
 
-The desk is heard-first. It greets, waits, acknowledges the symptom and duration, and does not call a tool during that acknowledgement. Only then does it ground, check hours, offer the earliest slot, book, and hand off.
+Cloud Run service `heard-first-desk` is in `asia-south1`, port 8080, with a 3600 second timeout so a voice call can stay open. The Live model stays in `us-central1`.
 
-The judge-facing walkthrough is not a flat log. Six responsibility cards stay visible, and the current action moves into the centre for about 2.8 seconds. Fast tool bursts queue instead of flashing past. When the call ends, the patient’s WhatsApp card appears in the caller column.
+Comfort is limited to four doctor-approved cards. The desk will not say a medicine name or a disease name. The page shows the caller, the clinic board, doctor setup, the morning slots, the WhatsApp card, and the doctor brief. The raw SOP log sits behind **Clinic checks**.
 
-A doctor can set the starting language. The first thing the caller actually says replaces that starting language, and a later switch is followed. Night call and Day call are a demo clock, not a change to the clinic’s real hours. Those hours stay 08:30 AM opening and 09:00–11:30 AM slots.
+## How the call feels
 
-### 5. User-generated content — 10%+
+She greets, waits, and acknowledges the symptom and how long it has lasted before she calls a tool. Then she checks the SOP, offers the earliest slot, books it, and hands the night over to the morning doctor.
 
-This criterion scores a public post about the build, with reach and engagement. The repository is the technical evidence. Publishing the post is a separate action on LinkedIn, tagging Google Cloud, YourStory, and Hack2skill, with `#BuildwithGemini`.
+Six cards stay on the board. The one that is happening moves into the centre and stays long enough to read, about 2.8 seconds, even when the tools finish faster. When the call ends, the patient’s WhatsApp card appears beside her.
 
-A post that matches the prototype:
+A doctor can set the starting language. The first thing the caller actually says replaces it, and a later switch is followed. Night call and Day call only change the simulated clock. The clinic hours stay 08:30 AM opening and 09:00–11:30 AM slots.
+
+## Sharing the build
+
+The live desk and this repository are the build. A short LinkedIn note can sit with it: tag Google Cloud, YourStory, and Hack2skill, and use `#BuildwithGemini`.
+
+> We built Heard-First Voice Desk for Build with Gemini, PS 03. It is a night phone receptionist for a Bengaluru clinic. Gemini Live on Vertex AI listens first, follows the caller’s Indian language, checks the clinic SOP before it speaks, books the earliest morning slot, and leaves a WhatsApp comfort card plus an 08:30 AM doctor brief. Chest pain or breathlessness stops the booking and directs the caller to Apollo and Narayana, HSR Layout. It never diagnoses or names a medicine.
+>
+> Live demo: https://heard-first-desk-318124323012.asia-south1.run.app
+>
+> #BuildwithGemini
 
 > We built Heard-First Voice Desk for Build with Gemini, PS 03. It is a night phone receptionist for a Bengaluru clinic. Gemini Live on Vertex AI listens first, follows the caller’s Indian language, checks the clinic SOP before it speaks, books the earliest morning slot, and leaves a WhatsApp comfort card plus an 08:30 AM doctor brief. Chest pain or breathlessness stops the booking and directs the caller to Apollo and Narayana, HSR Layout. It never diagnoses or names a medicine.
 >
@@ -167,7 +158,7 @@ gcloud run deploy heard-first-desk \
 
 ## Repository map
 
-| Path | What a reviewer should read |
+| Path | What it holds |
 | --- | --- |
 | `main.py` | Live session, system instruction, tools, Firestore, safety checks |
 | `index.html` | Voice page, barge-in, walkthrough, clinic board |
