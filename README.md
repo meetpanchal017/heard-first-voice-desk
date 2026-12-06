@@ -4,7 +4,9 @@
 
 A 24×7 phone receptionist for Sharma Polyclinic & Diagnostics, HSR Layout, Bengaluru. The desk listens first, stays in the caller’s language, checks the clinic’s own rules, and only then books Dr. Arvind Sharma’s earliest morning slot. After the call it leaves doctor-approved comfort on WhatsApp and an 08:30 AM brief for the doctor. It never diagnoses, names a medicine, suggests a test, or invents a clinic fact.
 
-Live demo: [https://heard-first-desk-5g2asocoxq-el.a.run.app](https://heard-first-desk-5g2asocoxq-el.a.run.app)
+Live demo: [https://heard-first-desk-318124323012.asia-south1.run.app](https://heard-first-desk-318124323012.asia-south1.run.app)
+
+The same revision also answers at [https://heard-first-desk-5g2asocoxq-el.a.run.app](https://heard-first-desk-5g2asocoxq-el.a.run.app). `GET /api/health` on the deployed service reports `auth: vertex`, model `gemini-3.8-live`, voice `Kore`, `persistence: firestore`, and `grounding: enterprise-sop`.
 
 Evaluation rubric: [Build with Gemini — Evaluation](https://hack2skill.com/event/buildwithgemini/#evaluation)
 
@@ -98,7 +100,7 @@ A post that matches the prototype:
 
 > We built Heard-First Voice Desk for Build with Gemini, PS 03. It is a night phone receptionist for a Bengaluru clinic. Gemini Live on Vertex AI listens first, follows the caller’s Indian language, checks the clinic SOP before it speaks, books the earliest morning slot, and leaves a WhatsApp comfort card plus an 08:30 AM doctor brief. Chest pain or breathlessness stops the booking and directs the caller to Apollo and Narayana, HSR Layout. It never diagnoses or names a medicine.
 >
-> Live demo: https://heard-first-desk-5g2asocoxq-el.a.run.app
+> Live demo: https://heard-first-desk-318124323012.asia-south1.run.app
 >
 > #BuildwithGemini
 
